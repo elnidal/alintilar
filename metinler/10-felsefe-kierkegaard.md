@@ -3,6 +3,7 @@ id: kierkegaard-gunlukler
 yazar: Søren Kierkegaard
 eser: Günlükler
 kategori: Felsefe
+ruh_hali: Hayret
 yil: 1843
 hikayecisin_url:
 ---

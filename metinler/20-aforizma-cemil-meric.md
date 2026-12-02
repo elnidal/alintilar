@@ -3,6 +3,7 @@ id: cemil-meric-bu-ulke
 yazar: Cemil Meriç
 eser: Bu Ülke
 kategori: Aforizma
+ruh_hali: Sükûnet
 yil: 1974
 hikayecisin_url:
 ---

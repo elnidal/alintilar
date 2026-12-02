@@ -3,6 +3,7 @@
 
 const ANAHTARLAR = {
   KAYDEDILENLER: "alintila_kaydedilenler_v1",
+  NOTLAR: "alintila_notlar_v1",
   SECILI_KATEGORILER: "alintila_kategoriler_v1",
   GIRIS_TAMAM: "alintila_giris_tamam_v1",
   TEMA: "alintila_tema_v1",
@@ -64,4 +65,21 @@ export function temaGetir() {
 
 export function temaKaydet(tema) {
   guvenliYaz(ANAHTARLAR.TEMA, tema);
+}
+
+export function notlariGetir() {
+  const obj = guvenliOku(ANAHTARLAR.NOTLAR, {});
+  return obj && typeof obj === "object" && !Array.isArray(obj) ? obj : {};
+}
+
+export function notKaydet(id, metin) {
+  const notlar = notlariGetir();
+  const temiz = (metin || "").trim();
+  if (temiz) {
+    notlar[id] = temiz;
+  } else {
+    delete notlar[id];
+  }
+  guvenliYaz(ANAHTARLAR.NOTLAR, notlar);
+  return notlar;
 }

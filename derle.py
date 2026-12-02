@@ -31,6 +31,13 @@ KATEGORI_SIRASI = [
     "Hikayecisin",
 ]
 
+RUH_HALI_SIRASI = [
+    "Sükûnet",
+    "Cesaret",
+    "Hayret",
+    "Melankoli",
+]
+
 
 def frontmatter_ayristir(icerik: str, dosya_adi: str) -> tuple[dict[str, str], str]:
     icerik = icerik.replace("\r\n", "\n").strip()
@@ -92,6 +99,7 @@ def derle() -> None:
         yazar = meta.get("yazar", "").strip()
         eser = meta.get("eser", "").strip()
         kategori = meta.get("kategori", "Edebiyat").strip()
+        ruh_hali = meta.get("ruh_hali", "Sükûnet").strip() or "Sükûnet"
         yil = meta.get("yil", "").strip()
         hikayecisin_url = meta.get("hikayecisin_url", "").strip()
         siir_mi = meta.get("siir", "").lower() in ("true", "evet", "1") or kategori == "Şiir"
@@ -109,6 +117,7 @@ def derle() -> None:
             "yazar": yazar,
             "eser": eser,
             "kategori": kategori,
+            "ruhHali": ruh_hali,
             "yil": yil,
             "sure": sure,
             "siir": siir_mi,
@@ -122,17 +131,27 @@ def derle() -> None:
             + [a["kategori"] for a in alintilar if a["kategori"] not in KATEGORI_SIRASI]
         )
     )
+    mevcut_ruh_halleri = list(
+        dict.fromkeys(
+            [r for r in RUH_HALI_SIRASI if any(a["ruhHali"] == r for a in alintilar)]
+            + [a["ruhHali"] for a in alintilar if a["ruhHali"] not in RUH_HALI_SIRASI]
+        )
+    )
 
     CIKTI_DOSYASI.parent.mkdir(parents=True, exist_ok=True)
     js_icerik = (
         "// Bu dosya derle.py tarafından metinler/*.md kaynaklarından otomatik üretilmiştir.\n"
         "// Doğrudan düzenlemek yerine metinler/ klasörünü güncelleyip `python3 derle.py` çalıştırın.\n\n"
         f"export const KATEGORILER = {json.dumps(mevcut_kategoriler, ensure_ascii=False, indent=2)};\n\n"
+        f"export const RUH_HALLERI = {json.dumps(mevcut_ruh_halleri, ensure_ascii=False, indent=2)};\n\n"
         f"export const ALINTILAR = {json.dumps(alintilar, ensure_ascii=False, indent=2)};\n"
     )
     CIKTI_DOSYASI.write_text(js_icerik, encoding="utf-8")
 
-    print(f"Derlendi: {len(alintilar)} alıntı, {len(mevcut_kategoriler)} kategori → {CIKTI_DOSYASI.relative_to(KOK_DIZIN)}")
+    print(
+        f"Derlendi: {len(alintilar)} alıntı, {len(mevcut_kategoriler)} kategori, "
+        f"{len(mevcut_ruh_halleri)} ruh hâli → {CIKTI_DOSYASI.relative_to(KOK_DIZIN)}"
+    )
     for u in uyarilar:
         print(u)
 

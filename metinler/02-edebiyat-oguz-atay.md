@@ -3,6 +3,7 @@ id: oguz-atay-tutunamayanlar
 yazar: Oğuz Atay
 eser: Tutunamayanlar
 kategori: Edebiyat
+ruh_hali: Melankoli
 yil: 1972
 hikayecisin_url:
 ---

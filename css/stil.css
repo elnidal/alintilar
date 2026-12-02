@@ -824,6 +824,258 @@ kbd {
   background: var(--kagit-yuzey);
 }
 
+/* --- Ruh Hâli Satırı --- */
+.ruh-hali-satiri {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-bottom: 10px;
+}
+
+.ruh-hali-etiket {
+  font-size: 0.78rem;
+  color: var(--karakalem-soluk);
+  font-style: italic;
+  font-family: var(--yazi-serif);
+}
+
+.ruh-hali-cubugu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ruh-hap {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px dashed var(--karakalem-cizgi-koyu);
+  background: transparent;
+  color: var(--karakalem-orta);
+  font-size: 0.77rem;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.ruh-hap:hover {
+  color: var(--karakalem);
+  border-color: var(--karakalem);
+}
+
+.ruh-hap.secili {
+  background: var(--sepya-yumusak);
+  color: var(--sepya);
+  border-style: solid;
+  border-color: var(--sepya);
+  font-weight: 600;
+}
+
+/* --- Günün Sözü --- */
+.gunun-sozu-alani {
+  margin-bottom: 18px;
+}
+
+.gunun-sozu-kart {
+  background: var(--kagit-yuzey);
+  border: 1px solid var(--sepya);
+  border-radius: 14px;
+  padding: 20px 22px 16px;
+  box-shadow: var(--golge);
+  position: relative;
+}
+
+.gunun-sozu-kart::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px dashed color-mix(in srgb, var(--sepya) 38%, transparent);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.gunun-ust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.gunun-rozet {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sepya);
+}
+
+.gunun-tarih {
+  font-size: 0.76rem;
+  color: var(--karakalem-soluk);
+  font-family: var(--yazi-serif);
+  font-style: italic;
+}
+
+/* --- Kişisel Kalem Notu --- */
+.kisisel-not-kutu {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 2px dashed var(--sepya);
+  background: var(--sepya-yumusak);
+  border-radius: 0 8px 8px 0;
+  font-family: var(--yazi-serif);
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--karakalem-orta);
+}
+
+.not-duzenle-form {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+
+.not-duzenle-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--karakalem-cizgi-koyu);
+  background: var(--kagit-zemin);
+  font-size: 0.85rem;
+}
+
+/* --- "Bugünlük Bu Kadar" Durağı --- */
+.durak-kart {
+  text-align: center;
+  padding: 22px 20px;
+  margin: 4px 0;
+  border-top: 1px dashed var(--karakalem-cizgi-koyu);
+  border-bottom: 1px dashed var(--karakalem-cizgi-koyu);
+  color: var(--karakalem-orta);
+}
+
+.durak-yazi {
+  margin: 0 0 4px;
+  font-family: var(--yazi-serif);
+  font-style: italic;
+  font-size: 1.02rem;
+  color: var(--karakalem);
+}
+
+.durak-alt {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--karakalem-soluk);
+}
+
+.durak-kart .ikincil-btn {
+  margin-top: 12px;
+  padding: 7px 14px;
+  font-size: 0.82rem;
+}
+
+/* --- Odak Modu (Tek Kart Kitap Sayfası) --- */
+.odak-katman {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background-color: var(--kagit-zemin);
+  background-image:
+    radial-gradient(rgba(31, 29, 26, 0.03) 1px, transparent 0),
+    radial-gradient(rgba(31, 29, 26, 0.02) 1px, transparent 0);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px 20px 26px;
+  overflow-y: auto;
+}
+
+.odak-ust {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.odak-sayac {
+  font-size: 0.82rem;
+  color: var(--karakalem-soluk);
+  font-variant-numeric: tabular-nums;
+}
+
+.odak-govde {
+  width: 100%;
+  max-width: 640px;
+  margin: auto;
+  padding: 28px 8px;
+}
+
+.odak-etiketler {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.odak-ruh {
+  font-size: 0.78rem;
+  font-family: var(--yazi-serif);
+  font-style: italic;
+  color: var(--karakalem-soluk);
+}
+
+.odak-metin {
+  margin: 0 0 24px;
+  font-family: var(--yazi-serif);
+  font-size: clamp(1.38rem, 3.2vw, 1.85rem);
+  line-height: 1.62;
+  color: var(--karakalem);
+}
+
+.odak-metin.siir {
+  white-space: pre-line;
+  padding-left: 18px;
+  border-left: 2px solid var(--karakalem-cizgi-koyu);
+  font-style: italic;
+}
+
+.odak-kaynak {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 18px;
+  font-size: 1rem;
+}
+
+.odak-alt {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--karakalem-cizgi);
+}
+
+.odak-gezinme {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.odak-eylemler {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 /* --- Mobil İyileştirmeler --- */
 @media (max-width: 540px) {
   .ust-cubuk-ic {

@@ -3,6 +3,7 @@ id: hikayecisin-eski-pencere
 yazar: Hikayecisin
 eser: Akşamüstü Penceresi
 kategori: Hikayecisin
+ruh_hali: Sükûnet
 yil: 2026
 hikayecisin_url: https://hikayecisin.com
 ---

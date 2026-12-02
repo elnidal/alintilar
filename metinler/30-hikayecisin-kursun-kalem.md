@@ -3,6 +3,7 @@ id: hikayecisin-kursun-kalem
 yazar: Hikayecisin
 eser: Kâğıdın Hafızası
 kategori: Hikayecisin
+ruh_hali: Cesaret
 yil: 2026
 hikayecisin_url: https://hikayecisin.com
 ---

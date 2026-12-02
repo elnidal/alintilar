@@ -146,6 +146,11 @@
     <section class="kontrol-alani" id="kontrol-alani">
       <div class="kategori-cubugu" id="kategori-cubugu" role="group" aria-label="Kategorilere göre süz"></div>
 
+      <div class="ruh-hali-satiri" aria-label="Ruh hâline göre süz">
+        <span class="ruh-hali-etiket">Ruh hâli:</span>
+        <div class="ruh-hali-cubugu" id="ruh-hali-cubugu" role="group"></div>
+      </div>
+
       <div class="arac-satiri">
         <label class="arama-kutusu" aria-label="Alıntılarda ara">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -156,6 +161,14 @@
         </label>
 
         <div class="arac-butonlar">
+          <button type="button" class="kucuk-btn" id="odak-modu-btn" title="Tek kart odak okuma modu (o)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            </svg>
+            <span>Odak</span>
+          </button>
+
           <button type="button" class="kucuk-btn" id="sasirt-btn" title="Akışı rastgele karıştır (r)">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="16 3 21 3 21 8"/>
@@ -175,6 +188,9 @@
 
       <div class="akis-durum" id="akis-durum" aria-live="polite"></div>
     </section>
+
+    <!-- Günün Sözü -->
+    <section class="gunun-sozu-alani" id="gunun-sozu-alani" hidden aria-label="Günün sözü"></section>
 
     <!-- Kaydettiklerim Üst Bilgi Bandı -->
     <section class="kayit-baslik-bandi" id="kayit-baslik-bandi" hidden>
@@ -211,8 +227,50 @@
       <a href="https://hikayecisin.com" target="_blank" rel="noopener noreferrer">Hikayecisin</a>'in kardeş projesi ·
       Algoritmasız, reklamsız, sıfır izleme.
     </p>
-    <p class="klavye-ipucu">Kısayollar: <kbd>j</kbd>/<kbd>k</kbd> gezin · <kbd>r</kbd> karıştır · <kbd>Esc</kbd> kapat</p>
+    <p class="klavye-ipucu">Kısayollar: <kbd>j</kbd>/<kbd>k</kbd> gezin · <kbd>o</kbd> odak modu · <kbd>r</kbd> karıştır · <kbd>Esc</kbd> kapat</p>
   </footer>
+
+  <!-- Odak Modu (Tek Kart Kitap Sayfası) -->
+  <div class="odak-katman" id="odak-modal" hidden role="dialog" aria-modal="true" aria-label="Odak okuma modu">
+    <div class="odak-ust">
+      <span class="odak-sayac" id="odak-sayac">1 / 30</span>
+      <button type="button" class="ikon-btn" id="odak-kapat-btn" aria-label="Odak modundan çık">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="odak-govde" id="odak-govde">
+      <div class="odak-etiketler">
+        <span class="kart-kategori" id="odak-kategori"></span>
+        <span class="odak-ruh" id="odak-ruh"></span>
+      </div>
+      <blockquote class="odak-metin" id="odak-metin"></blockquote>
+      <div class="odak-kaynak">
+        <span class="kart-yazar" id="odak-yazar"></span>
+        <span class="kart-eser" id="odak-eser"></span>
+      </div>
+      <a class="hikayecisin-baglanti" id="odak-hikayecisin" target="_blank" rel="noopener noreferrer" hidden>
+        <span>Tamamını Hikayecisin'de oku</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+      </a>
+    </div>
+
+    <div class="odak-alt">
+      <div class="odak-gezinme">
+        <button type="button" class="ikincil-btn" id="odak-onceki-btn" aria-label="Önceki söz">← Önceki</button>
+        <button type="button" class="ikincil-btn" id="odak-rastgele-btn" title="Rastgele söz">Rastgele</button>
+        <button type="button" class="birincil-btn" id="odak-sonraki-btn" aria-label="Sonraki söz">Sonraki →</button>
+      </div>
+      <div class="odak-eylemler">
+        <button type="button" class="eylem-btn" id="odak-kaydet-btn">Kaydet</button>
+        <button type="button" class="eylem-btn" id="odak-paylas-btn">Kartı Paylaş</button>
+        <button type="button" class="eylem-btn" id="odak-kopyala-btn">Kopyala</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Karakalem Alıntı Kartı Paylaşım Penceresi -->
   <div class="modal-katman" id="paylas-modal" hidden role="dialog" aria-modal="true" aria-labelledby="paylas-baslik">

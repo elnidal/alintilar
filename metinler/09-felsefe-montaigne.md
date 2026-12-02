@@ -3,6 +3,7 @@ id: montaigne-denemeler
 yazar: Michel de Montaigne
 eser: Denemeler, I. Kitap
 kategori: Felsefe
+ruh_hali: Sükûnet
 yil: 1580
 hikayecisin_url:
 ---

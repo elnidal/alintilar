@@ -1,9 +1,11 @@
-import { ALINTILAR, KATEGORILER } from "./metinler.js";
+import { ALINTILAR, KATEGORILER, RUH_HALLERI } from "./metinler.js";
 import {
   girisTamamIsaretle,
   girisTamamMi,
   kaydedilenleriGetir,
   kaydetDegistir,
+  notKaydet,
+  notlariGetir,
   seciliKategorileriGetir,
   seciliKategorileriKaydet,
   temaGetir,
@@ -15,12 +17,16 @@ import { karakalemKartiCiz, tuvaldenBlob } from "./kart-paylasim.js";
 const durum = {
   gorunum: "akis", // "akis" | "kaydedilenler"
   seciliKategoriler: new Set(seciliKategorileriGetir()),
+  seciliRuhHali: null, // null | "Sükûnet" | "Cesaret" | "Hayret" | "Melankoli"
   girisSecimleri: new Set(seciliKategorileriGetir()),
   arama: "",
   karisikMi: false,
   siraliListe: [...ALINTILAR],
   kaydedilenler: kaydedilenleriGetir(),
+  notlar: notlariGetir(),
   odakIndeks: -1,
+  odakModuListe: [],
+  odakModuIndeks: 0,
   aktifPaylasimAlinti: null,
   kartOran: "dikey",
   kartTon: "kagit",
@@ -44,10 +50,30 @@ const el = {
 
   kontrolAlani: document.getElementById("kontrol-alani"),
   kategoriCubugu: document.getElementById("kategori-cubugu"),
+  ruhHaliCubugu: document.getElementById("ruh-hali-cubugu"),
   aramaGirdisi: document.getElementById("arama-girdisi"),
+  odakModuBtn: document.getElementById("odak-modu-btn"),
   sasirtBtn: document.getElementById("sasirt-btn"),
   tercihAcBtn: document.getElementById("tercih-ac-btn"),
   akisDurum: document.getElementById("akis-durum"),
+  gununSozuAlani: document.getElementById("gunun-sozu-alani"),
+
+  odakModal: document.getElementById("odak-modal"),
+  odakSayac: document.getElementById("odak-sayac"),
+  odakKapatBtn: document.getElementById("odak-kapat-btn"),
+  odakGovde: document.getElementById("odak-govde"),
+  odakKategori: document.getElementById("odak-kategori"),
+  odakRuh: document.getElementById("odak-ruh"),
+  odakMetin: document.getElementById("odak-metin"),
+  odakYazar: document.getElementById("odak-yazar"),
+  odakEser: document.getElementById("odak-eser"),
+  odakHikayecisin: document.getElementById("odak-hikayecisin"),
+  odakOncekiBtn: document.getElementById("odak-onceki-btn"),
+  odakRastgeleBtn: document.getElementById("odak-rastgele-btn"),
+  odakSonrakiBtn: document.getElementById("odak-sonraki-btn"),
+  odakKaydetBtn: document.getElementById("odak-kaydet-btn"),
+  odakPaylasBtn: document.getElementById("odak-paylas-btn"),
+  odakKopyalaBtn: document.getElementById("odak-kopyala-btn"),
 
   kayitBaslikBandi: document.getElementById("kayit-baslik-bandi"),
   disaAktarBtn: document.getElementById("disa-aktar-btn"),
@@ -195,6 +221,106 @@ function kategoriCubugunuCiz() {
   }
 }
 
+// --- Ruh Hâli Çubuğu ---
+function ruhHaliCubugunuCiz() {
+  el.ruhHaliCubugu.innerHTML = "";
+  for (const ruh of RUH_HALLERI) {
+    const secili = durum.seciliRuhHali === ruh;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `ruh-hap${secili ? " secili" : ""}`;
+    btn.setAttribute("aria-pressed", String(secili));
+    btn.textContent = ruh;
+    btn.addEventListener("click", () => {
+      durum.seciliRuhHali = secili ? null : ruh;
+      guncelle();
+    });
+    el.ruhHaliCubugu.appendChild(btn);
+  }
+}
+
+// --- Günün Sözü (Tarihe göre deterministik, sunucusuz) ---
+function gununAlintisiniGetir() {
+  const simdi = new Date();
+  const anahtar = `${simdi.getFullYear()}-${simdi.getMonth() + 1}-${simdi.getDate()}`;
+  let ozet = 0;
+  for (let i = 0; i < anahtar.length; i++) {
+    ozet = (ozet * 31 + anahtar.charCodeAt(i)) % 2147483647;
+  }
+  return ALINTILAR[ozet % ALINTILAR.length];
+}
+
+function gununSozunuCiz() {
+  const filtreVar =
+    durum.gorunum !== "akis" ||
+    durum.seciliKategoriler.size > 0 ||
+    durum.seciliRuhHali !== null ||
+    durum.arama.trim().length > 0 ||
+    durum.karisikMi;
+
+  if (filtreVar || !ALINTILAR.length) {
+    el.gununSozuAlani.hidden = true;
+    return;
+  }
+
+  const gunun = gununAlintisiniGetir();
+  const tarih = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long" }).format(new Date());
+  const kaydedildi = durum.kaydedilenler.includes(gunun.id);
+
+  el.gununSozuAlani.hidden = false;
+  el.gununSozuAlani.innerHTML = "";
+
+  const kart = document.createElement("article");
+  kart.className = "gunun-sozu-kart";
+
+  const ust = document.createElement("div");
+  ust.className = "gunun-ust";
+  ust.innerHTML = `<span class="gunun-rozet">Bugünün Altını Çizdiğimiz Sözü</span><span class="gunun-tarih">${tarih}</span>`;
+  kart.appendChild(ust);
+
+  const metin = document.createElement("blockquote");
+  metin.className = `kart-metin${gunun.siir ? " siir" : ""}`;
+  metin.textContent = gunun.metin;
+  kart.appendChild(metin);
+
+  const kaynak = document.createElement("div");
+  kaynak.className = "kart-kaynak";
+  kaynak.innerHTML = `<span class="kart-yazar">— ${gunun.yazar}</span>${gunun.eser ? `<span class="kart-eser">${gunun.eser}</span>` : ""}`;
+  kart.appendChild(kaynak);
+
+  const eylemler = document.createElement("div");
+  eylemler.className = "kart-eylemler";
+
+  const kaydetBtn = document.createElement("button");
+  kaydetBtn.type = "button";
+  kaydetBtn.className = `eylem-btn${kaydedildi ? " kaydedildi" : ""}`;
+  kaydetBtn.innerHTML =
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' +
+    `<span>${kaydedildi ? "Kaydedildi" : "Kaydet"}</span>`;
+  kaydetBtn.addEventListener("click", () => {
+    const sonuc = kaydetDegistir(gunun.id);
+    durum.kaydedilenler = sonuc.liste;
+    bildirimGoster(sonuc.kaydedildi ? "Cihazına kaydedildi." : "Kaydettiklerinden çıkarıldı.");
+    guncelle();
+  });
+
+  const paylasBtn = document.createElement("button");
+  paylasBtn.type = "button";
+  paylasBtn.className = "eylem-btn";
+  paylasBtn.textContent = "Kartı Paylaş";
+  paylasBtn.addEventListener("click", () => paylasModaliAc(gunun));
+
+  const odakBtn = document.createElement("button");
+  odakBtn.type = "button";
+  odakBtn.className = "eylem-btn";
+  odakBtn.textContent = "Odakta Oku";
+  odakBtn.addEventListener("click", () => odakModunuAc(gunun.id));
+
+  eylemler.append(kaydetBtn, paylasBtn, odakBtn);
+  kart.appendChild(eylemler);
+  el.gununSozuAlani.appendChild(kart);
+}
+
 // --- Süzülmüş Liste ---
 function gorunurAlintilariGetir() {
   if (durum.gorunum === "kaydedilenler") {
@@ -207,8 +333,11 @@ function gorunurAlintilariGetir() {
     if (durum.seciliKategoriler.size > 0 && !durum.seciliKategoriler.has(alinti.kategori)) {
       return false;
     }
+    if (durum.seciliRuhHali && alinti.ruhHali !== durum.seciliRuhHali) {
+      return false;
+    }
     if (!sorgu) return true;
-    const alan = `${alinti.metin} ${alinti.yazar} ${alinti.eser} ${alinti.kategori}`.toLocaleLowerCase("tr-TR");
+    const alan = `${alinti.metin} ${alinti.yazar} ${alinti.eser} ${alinti.kategori} ${alinti.ruhHali || ""}`.toLocaleLowerCase("tr-TR");
     return alan.includes(sorgu);
   });
 }
@@ -301,6 +430,42 @@ function kartOlustur(alinti) {
     makale.appendChild(baglanti);
   }
 
+  // Kişisel kalem notu (varsa gösterilir, Not düğmesiyle düzenlenir)
+  const notAlani = document.createElement("div");
+  const notuCiz = (duzenleModu = false) => {
+    notAlani.innerHTML = "";
+    const mevcutNot = durum.notlar[alinti.id] || "";
+    if (duzenleModu) {
+      const form = document.createElement("form");
+      form.className = "not-duzenle-form";
+      const girdi = document.createElement("input");
+      girdi.type = "text";
+      girdi.maxLength = 160;
+      girdi.value = mevcutNot;
+      girdi.placeholder = "Kendine kısa bir kenar notu düş…";
+      const kaydet = document.createElement("button");
+      kaydet.type = "submit";
+      kaydet.className = "kucuk-btn";
+      kaydet.textContent = "Kaydet";
+      form.append(girdi, kaydet);
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        durum.notlar = notKaydet(alinti.id, girdi.value);
+        notuCiz(false);
+        bildirimGoster(girdi.value.trim() ? "Kenar notun cihazına kaydedildi." : "Kenar notu temizlendi.");
+      });
+      notAlani.appendChild(form);
+      requestAnimationFrame(() => girdi.focus());
+    } else if (mevcutNot) {
+      const kutu = document.createElement("p");
+      kutu.className = "kisisel-not-kutu";
+      kutu.textContent = `✎ ${mevcutNot}`;
+      notAlani.appendChild(kutu);
+    }
+  };
+  notuCiz(false);
+  makale.appendChild(notAlani);
+
   // Alt eylemler
   const eylemler = document.createElement("div");
   eylemler.className = "kart-eylemler";
@@ -366,7 +531,20 @@ function kartOlustur(alinti) {
     bildirimGoster("Alıntı bağlantısı kopyalandı.");
   });
 
-  eylemler.append(kaydetBtn, paylasBtn, kopyalaBtn, linkBtn);
+  // Kenar notu ekle/düzenle
+  const notBtn = document.createElement("button");
+  notBtn.type = "button";
+  notBtn.className = "eylem-btn";
+  notBtn.title = "Bu alıntıya yalnızca bu cihazda saklanan kısa bir not ekle";
+  notBtn.innerHTML =
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>' +
+    "<span>Not</span>";
+  notBtn.addEventListener("click", () => {
+    const acikForm = notAlani.querySelector("form");
+    notuCiz(!acikForm);
+  });
+
+  eylemler.append(kaydetBtn, paylasBtn, notBtn, kopyalaBtn, linkBtn);
   makale.appendChild(eylemler);
 
   return makale;
@@ -393,7 +571,9 @@ function guncelle() {
 
   if (!kayitModu) {
     kategoriCubugunuCiz();
+    ruhHaliCubugunuCiz();
   }
+  gununSozunuCiz();
 
   // Liste çizimi
   const liste = gorunurAlintilariGetir();
@@ -402,7 +582,8 @@ function guncelle() {
 
   if (!kayitModu) {
     const karisikNot = durum.karisikMi ? " · Karışık sıra" : "";
-    el.akisDurum.textContent = `${liste.length} alıntı gösteriliyor${karisikNot}`;
+    const ruhNot = durum.seciliRuhHali ? ` · ${durum.seciliRuhHali}` : "";
+    el.akisDurum.textContent = `${liste.length} alıntı gösteriliyor${ruhNot}${karisikNot}`;
   }
 
   if (liste.length === 0) {
@@ -422,9 +603,36 @@ function guncelle() {
 
   el.bosDurum.hidden = true;
   const parca = document.createDocumentFragment();
-  for (const alinti of liste) {
+  liste.forEach((alinti, indeks) => {
     parca.appendChild(kartOlustur(alinti));
+
+    // "Bugünlük Bu Kadar" nefes durağı (10. alıntıdan sonra, liste 12+ ise)
+    if (!kayitModu && indeks === 9 && liste.length >= 12) {
+      const durak = document.createElement("aside");
+      durak.className = "durak-kart";
+      durak.innerHTML =
+        '<p class="durak-yazi">Bugünlük birkaç cümle yeter.</p>' +
+        '<p class="durak-alt">Burada durup biraz düşünebilir ya da dilediğince okumaya devam edebilirsin.</p>';
+      parca.appendChild(durak);
+    }
+  });
+
+  // Akış sonu sakin kapanış durağı
+  if (!kayitModu && liste.length > 0) {
+    const sonDurak = document.createElement("aside");
+    sonDurak.className = "durak-kart";
+    sonDurak.innerHTML =
+      '<p class="durak-yazi">Şimdilik bütün sözlerin sonuna geldin.</p>' +
+      '<p class="durak-alt">Sonsuz kaydırma yok — dilersen akışı yeniden karıştırabilirsin.</p>';
+    const tekrarBtn = document.createElement("button");
+    tekrarBtn.type = "button";
+    tekrarBtn.className = "ikincil-btn";
+    tekrarBtn.textContent = "Beni yeniden şaşırt";
+    tekrarBtn.addEventListener("click", beniSasirt);
+    sonDurak.appendChild(tekrarBtn);
+    parca.appendChild(sonDurak);
   }
+
   el.akisListesi.appendChild(parca);
 }
 
@@ -432,6 +640,7 @@ function guncelle() {
 function beniSasirt() {
   durum.gorunum = "akis";
   durum.seciliKategoriler.clear();
+  durum.seciliRuhHali = null;
   seciliKategorileriKaydet([]);
   durum.arama = "";
   el.aramaGirdisi.value = "";
@@ -442,6 +651,57 @@ function beniSasirt() {
   guncelle();
   window.scrollTo({ top: 0, behavior: "smooth" });
   bildirimGoster("Akış senin için yeniden karıştırıldı.");
+}
+
+// --- Odak Modu (Tek Kart Kitap Sayfası) ---
+function odakModunuCiz() {
+  const alinti = durum.odakModuListe[durum.odakModuIndeks];
+  if (!alinti) return;
+
+  el.odakSayac.textContent = `${durum.odakModuIndeks + 1} / ${durum.odakModuListe.length}`;
+  el.odakKategori.textContent = alinti.kategori;
+  el.odakRuh.textContent = alinti.ruhHali ? `· ${alinti.ruhHali}` : "";
+  el.odakMetin.textContent = alinti.metin;
+  el.odakMetin.classList.toggle("siir", Boolean(alinti.siir));
+  el.odakYazar.textContent = `— ${alinti.yazar}`;
+  el.odakEser.textContent = alinti.eser ? (alinti.yil ? `${alinti.eser} (${alinti.yil})` : alinti.eser) : "";
+
+  if (alinti.hikayecisinUrl) {
+    el.odakHikayecisin.href = alinti.hikayecisinUrl;
+    el.odakHikayecisin.hidden = false;
+  } else {
+    el.odakHikayecisin.hidden = true;
+  }
+
+  const kaydedildi = durum.kaydedilenler.includes(alinti.id);
+  el.odakKaydetBtn.classList.toggle("kaydedildi", kaydedildi);
+  el.odakKaydetBtn.textContent = kaydedildi ? "Kaydedildi" : "Kaydet";
+}
+
+function odakModunuAc(baslangicId = null) {
+  const gorunur = gorunurAlintilariGetir();
+  durum.odakModuListe = gorunur.length ? gorunur : [...ALINTILAR];
+  if (baslangicId) {
+    const idx = durum.odakModuListe.findIndex((a) => a.id === baslangicId);
+    durum.odakModuIndeks = idx >= 0 ? idx : 0;
+  } else {
+    durum.odakModuIndeks = 0;
+  }
+  odakModunuCiz();
+  el.odakModal.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function odakModunuKapat() {
+  el.odakModal.hidden = true;
+  document.body.style.overflow = "";
+}
+
+function odakAdim(fark) {
+  const n = durum.odakModuListe.length;
+  if (!n) return;
+  durum.odakModuIndeks = (durum.odakModuIndeks + fark + n) % n;
+  odakModunuCiz();
 }
 
 // --- Paylaşım Modalı ---
@@ -470,7 +730,9 @@ function paylasModaliAc(alinti) {
 
 function paylasModaliKapat() {
   el.paylasModal.hidden = true;
-  document.body.style.overflow = "";
+  if (el.odakModal.hidden) {
+    document.body.style.overflow = "";
+  }
 }
 
 // --- Kaydettiklerimi .txt olarak dışa aktar ---
@@ -482,7 +744,12 @@ function kaydedilenleriDisaAktar() {
   const icerik =
     "ALINTILARLA YAŞIYORUM — Kaydettiklerim\n" +
     "======================================\n\n" +
-    liste.map((a) => `${metniBicimle(a)}\n[${a.kategori}]`).join("\n\n---\n\n") +
+    liste
+      .map((a) => {
+        const not = durum.notlar[a.id] ? `\nNotum: ${durum.notlar[a.id]}` : "";
+        return `${metniBicimle(a)}\n[${a.kategori}]${not}`;
+      })
+      .join("\n\n---\n\n") +
     "\n";
 
   const blob = new Blob([icerik], { type: "text/plain;charset=utf-8" });
@@ -533,6 +800,58 @@ function olaylariBagla() {
 
   el.girisSasirtBtn.addEventListener("click", beniSasirt);
   el.sasirtBtn.addEventListener("click", beniSasirt);
+  el.odakModuBtn.addEventListener("click", () => odakModunuAc());
+
+  // Odak modu kontrolleri + dokunmatik kaydırma (swipe)
+  el.odakKapatBtn.addEventListener("click", odakModunuKapat);
+  el.odakOncekiBtn.addEventListener("click", () => odakAdim(-1));
+  el.odakSonrakiBtn.addEventListener("click", () => odakAdim(1));
+  el.odakRastgeleBtn.addEventListener("click", () => {
+    const n = durum.odakModuListe.length;
+    if (n <= 1) return;
+    let yeni = durum.odakModuIndeks;
+    while (yeni === durum.odakModuIndeks) {
+      yeni = Math.floor(Math.random() * n);
+    }
+    durum.odakModuIndeks = yeni;
+    odakModunuCiz();
+  });
+  el.odakKaydetBtn.addEventListener("click", () => {
+    const alinti = durum.odakModuListe[durum.odakModuIndeks];
+    if (!alinti) return;
+    const sonuc = kaydetDegistir(alinti.id);
+    durum.kaydedilenler = sonuc.liste;
+    bildirimGoster(sonuc.kaydedildi ? "Cihazına kaydedildi." : "Kaydettiklerinden çıkarıldı.");
+    odakModunuCiz();
+    guncelle();
+  });
+  el.odakPaylasBtn.addEventListener("click", () => {
+    const alinti = durum.odakModuListe[durum.odakModuIndeks];
+    if (alinti) paylasModaliAc(alinti);
+  });
+  el.odakKopyalaBtn.addEventListener("click", () => {
+    const alinti = durum.odakModuListe[durum.odakModuIndeks];
+    if (alinti) panoyaKopyala(metniBicimle(alinti));
+  });
+
+  let dokunBaslangicX = 0;
+  el.odakGovde.addEventListener(
+    "touchstart",
+    (e) => {
+      dokunBaslangicX = e.changedTouches[0].clientX;
+    },
+    { passive: true }
+  );
+  el.odakGovde.addEventListener(
+    "touchend",
+    (e) => {
+      const fark = e.changedTouches[0].clientX - dokunBaslangicX;
+      if (Math.abs(fark) > 50) {
+        odakAdim(fark < 0 ? 1 : -1);
+      }
+    },
+    { passive: true }
+  );
 
   el.tercihAcBtn.addEventListener("click", () => {
     const suAnAcik = !el.girisPaneli.hidden;
@@ -547,6 +866,7 @@ function olaylariBagla() {
   el.bosSifirlaBtn.addEventListener("click", () => {
     durum.gorunum = "akis";
     durum.seciliKategoriler.clear();
+    durum.seciliRuhHali = null;
     seciliKategorileriKaydet([]);
     durum.arama = "";
     el.aramaGirdisi.value = "";
@@ -645,9 +965,22 @@ function olaylariBagla() {
       return;
     }
 
+    if (e.key === "Escape" && !el.odakModal.hidden) {
+      odakModunuKapat();
+      return;
+    }
+
+    if (!el.odakModal.hidden && el.paylasModal.hidden) {
+      if (e.key === "ArrowRight") odakAdim(1);
+      else if (e.key === "ArrowLeft") odakAdim(-1);
+      return;
+    }
+
     if (girdiMi || !el.paylasModal.hidden) return;
 
-    if (e.key === "r") {
+    if (e.key === "o") {
+      odakModunuAc();
+    } else if (e.key === "r") {
       beniSasirt();
     } else if (e.key === "j" || e.key === "k") {
       const kartlar = [...el.akisListesi.querySelectorAll(".alinti-kart")];

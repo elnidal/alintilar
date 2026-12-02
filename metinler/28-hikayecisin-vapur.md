@@ -3,6 +3,7 @@ id: hikayecisin-son-vapur
 yazar: Hikayecisin
 eser: Son Vapurun Güvertesi
 kategori: Hikayecisin
+ruh_hali: Melankoli
 yil: 2026
 hikayecisin_url: https://hikayecisin.com
 ---

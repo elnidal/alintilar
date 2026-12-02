@@ -3,6 +3,7 @@ id: tanpinar-saatleri-ayarlama
 yazar: Ahmet Hamdi Tanpınar
 eser: Saatleri Ayarlama Enstitüsü
 kategori: Edebiyat
+ruh_hali: Hayret
 yil: 1961
 hikayecisin_url:
 ---

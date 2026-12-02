@@ -3,6 +3,7 @@ id: dostoyevski-karamazov
 yazar: Fyodor Dostoyevski
 eser: Karamazov Kardeşler
 kategori: Edebiyat
+ruh_hali: Cesaret
 yil: 1880
 hikayecisin_url:
 ---

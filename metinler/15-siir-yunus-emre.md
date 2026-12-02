@@ -3,6 +3,7 @@ id: yunus-emre-divan
 yazar: Yunus Emre
 eser: Divan
 kategori: Şiir
+ruh_hali: Hayret
 yil: 14. yy
 siir: true
 hikayecisin_url:

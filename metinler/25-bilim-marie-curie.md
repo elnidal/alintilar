@@ -3,6 +3,7 @@ id: marie-curie-notlar
 yazar: Marie Curie
 eser: Notlar ve Konuşmalar
 kategori: Bilim / Tarih
+ruh_hali: Cesaret
 yil: 1921
 hikayecisin_url:
 ---

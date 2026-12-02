@@ -3,6 +3,7 @@ id: sabahattin-ali-kurk-mantolu
 yazar: Sabahattin Ali
 eser: Kürk Mantolu Madonna
 kategori: Edebiyat
+ruh_hali: Melankoli
 yil: 1943
 hikayecisin_url:
 ---

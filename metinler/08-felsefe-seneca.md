@@ -3,6 +3,7 @@ id: seneca-lucilius
 yazar: Seneca
 eser: Lucilius'a Mektuplar, 13. Mektup
 kategori: Felsefe
+ruh_hali: Sükûnet
 yil: MS 65
 hikayecisin_url:
 ---
