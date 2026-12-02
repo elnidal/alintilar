@@ -9,8 +9,9 @@
   --kagit-yuzey: #f7f0e1;
   --kagit-zemin: #efe6d5;
   --komur: #2b241c;
-  --soluk: #6e6253;
+  --soluk: #574c3f;
   --sari: #f2b930;
+  --metin-boyut: 1.28rem;
   --sari-koyu: #c98c08;
   --sari-yumusak: rgba(242, 185, 48, 0.25);
   --mercan: #d66f28;
@@ -65,6 +66,14 @@
     var(--komur);
 }
 
+[data-yazi="kucuk"] {
+  --metin-boyut: 1.14rem;
+}
+
+[data-yazi="buyuk"] {
+  --metin-boyut: 1.46rem;
+}
+
 *,
 *::before,
 *::after {
@@ -93,14 +102,14 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Hikayecisin kâğıt dokusu katmanı */
+/* Hikayecisin kâğıt dokusu katmanı — okunurluğu koruyan yumuşak ton */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 90;
-  opacity: 0.14;
+  opacity: 0.08;
   mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
@@ -166,9 +175,9 @@ input:focus-visible {
 }
 
 .logo-svg {
-  height: 44px;
+  height: 54px;
   width: auto;
-  max-width: 230px;
+  max-width: 285px;
   display: block;
   overflow: visible;
 }
@@ -252,6 +261,12 @@ input:focus-visible {
   background: var(--sari-yumusak);
 }
 
+.yazi-boyut-btn {
+  font-family: var(--baslik);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
 /* --- Ana Düzen (Mobilde tek sütun, masaüstünde Hikayecisin gibi sol ray + sağ okuma sahnesi) --- */
 .ust-cubuk-ic {
   max-width: 1040px;
@@ -292,6 +307,27 @@ input:focus-visible {
   min-width: 0;
 }
 
+.ana-eylem-satiri {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ana-eylem-satiri #sasirt-btn {
+  flex: 1;
+  padding: 9px 14px;
+  font-size: 0.9rem;
+}
+
+.mobil-suz-btn {
+  display: none;
+}
+
+.mobil-suz-btn[aria-expanded="true"] {
+  background: var(--tarama-komur);
+  color: var(--kagit);
+}
+
 @media (min-width: 880px) {
   .ana-alan {
     display: grid;
@@ -308,12 +344,26 @@ input:focus-visible {
 
   .sol-ray {
     position: sticky;
-    top: 82px;
+    top: 86px;
     margin-bottom: 0;
     padding-bottom: 0;
     padding-right: 28px;
     border-bottom: none;
     border-right: 2px dotted var(--k-ayrac);
+  }
+
+  .sol-ray .ana-eylem-satiri {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+
+  .sol-ray .ana-eylem-satiri #sasirt-btn {
+    grid-column: 1 / -1;
+  }
+
+  .sol-ray .ana-eylem-satiri #odak-modu-btn {
+    grid-column: 1 / -1;
   }
 
   /* Sol rayda düzenli 2 sütunlu kategori ve ruh hâli ızgarası */
@@ -891,9 +941,10 @@ input:focus-visible {
 .kart-metin {
   margin: 0 0 18px;
   font-family: var(--baslik);
-  font-size: 1.28rem;
+  font-size: var(--metin-boyut);
   line-height: 1.72;
   letter-spacing: 0.004em;
+  max-width: 58ch;
   color: var(--komur);
 }
 
@@ -1338,11 +1389,33 @@ kbd {
     display: none;
   }
 
+  .mobil-suz-btn {
+    display: inline-flex;
+  }
+
+  .suz-cekmece {
+    display: none;
+    padding-top: 10px;
+  }
+
+  .suz-cekmece.acik {
+    display: block;
+  }
+
+  .sol-ray {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+  }
+
+  .sol-ray .ray-bolum {
+    margin-bottom: 10px;
+  }
+
   .sol-ray .kategori-cubugu {
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
-    padding-bottom: 6px;
+    padding-bottom: 4px;
   }
 
   .sol-ray .kategori-cubugu::-webkit-scrollbar {
@@ -1370,22 +1443,22 @@ kbd {
 /* --- Mobil İyileştirmeler --- */
 @media (max-width: 540px) {
   .ust-cubuk-ic {
-    padding: 8px 12px 6px;
-    gap: 8px;
-  }
-
-  .logo-svg {
-    height: 36px;
-    max-width: 196px;
-  }
-
-  .ust-nav {
+    padding: 9px 12px 7px;
     gap: 6px;
   }
 
+  .logo-svg {
+    height: 42px;
+    max-width: 215px;
+  }
+
+  .ust-nav {
+    gap: 5px;
+  }
+
   .nav-btn {
-    padding: 4px 9px;
-    font-size: 0.8rem;
+    padding: 4px 8px;
+    font-size: 0.78rem;
   }
 
   .nav-etiket {
@@ -1393,11 +1466,11 @@ kbd {
   }
 
   .ana-alan {
-    padding: 18px 14px 44px;
+    padding: 14px 14px 44px;
   }
 
   .kart-metin {
-    font-size: 1.18rem;
+    font-size: calc(var(--metin-boyut) - 0.08rem);
   }
 
   .klavye-ipucu {

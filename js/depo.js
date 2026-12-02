@@ -7,6 +7,8 @@ const ANAHTARLAR = {
   SECILI_KATEGORILER: "alintila_kategoriler_v1",
   GIRIS_TAMAM: "alintila_giris_tamam_v1",
   TEMA: "alintila_tema_v1",
+  YAZI_BOYUTU: "alintila_yazi_boyutu_v1",
+  GORULENLER: "alintila_gorulenler_v1",
 };
 
 function guvenliOku(anahtar, varsayilan) {
@@ -82,4 +84,29 @@ export function notKaydet(id, metin) {
   }
   guvenliYaz(ANAHTARLAR.NOTLAR, notlar);
   return notlar;
+}
+
+export function yaziBoyutuGetir() {
+  const b = guvenliOku(ANAHTARLAR.YAZI_BOYUTU, "normal");
+  return b === "kucuk" || b === "buyuk" ? b : "normal";
+}
+
+export function yaziBoyutuKaydet(boyut) {
+  guvenliYaz(ANAHTARLAR.YAZI_BOYUTU, boyut);
+}
+
+export function gorulenleriGetir() {
+  const liste = guvenliOku(ANAHTARLAR.GORULENLER, []);
+  return Array.isArray(liste) ? liste : [];
+}
+
+export function gorulenEkle(id, maxKayit = 250) {
+  const mevcut = gorulenleriGetir().filter((x) => x !== id);
+  const yeni = [id, ...mevcut].slice(0, maxKayit);
+  guvenliYaz(ANAHTARLAR.GORULENLER, yeni);
+  return yeni;
+}
+
+export function gorulenleriTemizle() {
+  guvenliYaz(ANAHTARLAR.GORULENLER, []);
 }
