@@ -712,9 +712,9 @@ input:focus-visible {
   position: relative;
   background: var(--kagit);
   border: 2.2px solid var(--komur);
-  border-left: 6px solid var(--sari);
+  box-shadow: inset 6px 0 0 var(--sari);
   border-radius: var(--egri2);
-  padding: 20px 22px 16px;
+  padding: 20px 22px 16px 24px;
 }
 
 .gunun-sozu-kart::after {
@@ -761,11 +761,11 @@ input:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 18px;
+  padding: 16px 18px 16px 22px;
   margin-bottom: 18px;
   background: var(--kagit);
   border: 2px solid var(--komur);
-  border-left: 6px solid var(--sari);
+  box-shadow: inset 6px 0 0 var(--sari);
   border-radius: var(--egri);
 }
 
@@ -801,10 +801,10 @@ input:focus-visible {
 .alinti-kart.odakli,
 .alinti-kart.vurgulu {
   background: var(--kagit);
-  padding: 24px 20px 20px;
+  padding: 24px 20px 20px 24px;
   margin: 8px 0;
   border: 2.2px solid var(--komur);
-  border-left: 6px solid var(--sari);
+  box-shadow: inset 6px 0 0 var(--sari);
   border-radius: var(--egri);
 }
 
@@ -1323,16 +1323,25 @@ kbd {
 @media (max-width: 540px) {
   .ust-cubuk-ic {
     padding: 8px 12px 6px;
+    gap: 8px;
   }
 
   .logo-svg {
     height: 36px;
-    max-width: 185px;
+    max-width: 196px;
+  }
+
+  .ust-nav {
+    gap: 6px;
   }
 
   .nav-btn {
     padding: 4px 9px;
     font-size: 0.8rem;
+  }
+
+  .nav-etiket {
+    display: none;
   }
 
   .ana-alan {
