@@ -1,0 +1,14 @@
+.git
+.git/**
+.wrangler
+.wrangler/**
+.gitignore
+.assetsignore
+.DS_Store
+README.md
+derle.py
+wrangler.jsonc
+metinler
+metinler/**
+mobil
+mobil/**
