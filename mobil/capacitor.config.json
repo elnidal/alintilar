@@ -1,0 +1,16 @@
+{
+  "appId": "com.alintila.app",
+  "appName": "Alıntılarla Yaşıyorum",
+  "webDir": "..",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "backgroundColor": "#F5F0E6"
+  },
+  "android": {
+    "backgroundColor": "#F5F0E6"
+  }
+}

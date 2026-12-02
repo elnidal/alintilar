@@ -1,0 +1,17 @@
+{
+  "name": "Alıntılarla Yaşıyorum",
+  "short_name": "Alıntıla",
+  "description": "Algoritmasız, reklamsız, tamamen senin kontrolünde karakalem alıntı akışı.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F0E6",
+  "theme_color": "#1F1D1A",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

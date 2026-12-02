@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+*.pyc
+.wrangler/
+node_modules/
+mobil/node_modules/
+mobil/ios/
+mobil/android/
+mobil/www/

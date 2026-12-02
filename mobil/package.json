@@ -1,0 +1,17 @@
+{
+  "name": "alintila-mobil",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Alıntılarla Yaşıyorum — Capacitor mobil paketleme yapılandırması",
+  "scripts": {
+    "sync": "npx cap sync",
+    "ios": "npx cap open ios",
+    "android": "npx cap open android"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.0.0"
+  }
+}
