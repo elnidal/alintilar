@@ -13,6 +13,8 @@ import {
 } from "./depo.js";
 import { karakalemKartiCiz, tuvaldenBlob } from "./kart-paylasim.js";
 
+const DESTE_BOYUTU = 5;
+
 // --- Uygulama Durumu ---
 const durum = {
   gorunum: "akis", // "akis" | "kaydedilenler"
@@ -22,6 +24,8 @@ const durum = {
   arama: "",
   karisikMi: false,
   siraliListe: [...ALINTILAR],
+  desteBaslangic: 0,
+  tumunuGoster: false,
   kaydedilenler: kaydedilenleriGetir(),
   notlar: notlariGetir(),
   odakIndeks: -1,
@@ -196,6 +200,7 @@ function kategoriCubugunuCiz() {
   tumuBtn.innerHTML = `<span>Tümü</span><span class="hap-sayi">${ALINTILAR.length}</span>`;
   tumuBtn.addEventListener("click", () => {
     durum.seciliKategoriler.clear();
+    durum.desteBaslangic = 0;
     seciliKategorileriKaydet([]);
     guncelle();
   });
@@ -214,6 +219,7 @@ function kategoriCubugunuCiz() {
       } else {
         durum.seciliKategoriler.add(kat);
       }
+      durum.desteBaslangic = 0;
       seciliKategorileriKaydet([...durum.seciliKategoriler]);
       guncelle();
     });
@@ -233,6 +239,7 @@ function ruhHaliCubugunuCiz() {
     btn.textContent = ruh;
     btn.addEventListener("click", () => {
       durum.seciliRuhHali = secili ? null : ruh;
+      durum.desteBaslangic = 0;
       guncelle();
     });
     el.ruhHaliCubugu.appendChild(btn);
@@ -603,33 +610,98 @@ function guncelle() {
 
   el.bosDurum.hidden = true;
   const parca = document.createDocumentFragment();
-  liste.forEach((alinti, indeks) => {
-    parca.appendChild(kartOlustur(alinti));
 
-    // "Bugünlük Bu Kadar" nefes durağı (10. alıntıdan sonra, liste 12+ ise)
-    if (!kayitModu && indeks === 9 && liste.length >= 12) {
-      const durak = document.createElement("aside");
-      durak.className = "durak-kart";
-      durak.innerHTML =
-        '<p class="durak-yazi">Bugünlük birkaç cümle yeter.</p>' +
-        '<p class="durak-alt">Burada durup biraz düşünebilir ya da dilediğince okumaya devam edebilirsin.</p>';
-      parca.appendChild(durak);
+  const desteAktif = !kayitModu && !durum.tumunuGoster && liste.length > DESTE_BOYUTU;
+  let gosterilecek = liste;
+
+  if (desteAktif) {
+    if (durum.desteBaslangic >= liste.length) {
+      durum.desteBaslangic = 0;
     }
+    const bitis = Math.min(durum.desteBaslangic + DESTE_BOYUTU, liste.length);
+    gosterilecek = liste.slice(durum.desteBaslangic, bitis);
+
+    const baslik = document.createElement("div");
+    baslik.className = "deste-baslik";
+    baslik.innerHTML =
+      `<strong>Senin için ${gosterilecek.length} alıntı</strong>` +
+      `<span>${durum.desteBaslangic + 1}–${bitis} / ${liste.length}</span>`;
+    parca.appendChild(baslik);
+  }
+
+  gosterilecek.forEach((alinti) => {
+    parca.appendChild(kartOlustur(alinti));
   });
 
-  // Akış sonu sakin kapanış durağı
-  if (!kayitModu && liste.length > 0) {
+  if (desteAktif) {
+    const bitis = Math.min(durum.desteBaslangic + DESTE_BOYUTU, liste.length);
+    const bittiMi = bitis >= liste.length;
+
+    const altKutu = document.createElement("aside");
+    altKutu.className = "deste-alt-kutu";
+    altKutu.innerHTML =
+      `<p class="durak-yazi">${bittiMi ? "Bu seçkideki tüm kartları gezdin." : "Bugünlük birkaç cümle yeter."}</p>` +
+      `<p class="durak-alt">${bittiMi ? "İstersen akışı yeniden karıştırıp taze 5 kart çekebilirsin." : "Burada durup biraz düşünebilir ya da yeni bir 5'li deste açabilirsin."}</p>`;
+
+    const eylemGrubu = document.createElement("div");
+    eylemGrubu.className = "deste-alt-eylemler";
+
+    const yeniDesteBtn = document.createElement("button");
+    yeniDesteBtn.type = "button";
+    yeniDesteBtn.className = "birincil-btn";
+    yeniDesteBtn.textContent = bittiMi ? "Karıştır ve 5 yeni alıntı getir" : "5 yeni alıntı getir";
+    yeniDesteBtn.addEventListener("click", () => {
+      if (bittiMi) {
+        durum.siraliListe = karistir(ALINTILAR);
+        durum.karisikMi = true;
+        durum.desteBaslangic = 0;
+      } else {
+        durum.desteBaslangic += DESTE_BOYUTU;
+      }
+      guncelle();
+      el.akisListesi.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    const tumuBtn = document.createElement("button");
+    tumuBtn.type = "button";
+    tumuBtn.className = "kucuk-btn dis-cizgisiz";
+    tumuBtn.textContent = `Tümünü göster (${liste.length})`;
+    tumuBtn.addEventListener("click", () => {
+      durum.tumunuGoster = true;
+      guncelle();
+    });
+
+    eylemGrubu.append(yeniDesteBtn, tumuBtn);
+    altKutu.appendChild(eylemGrubu);
+    parca.appendChild(altKutu);
+  } else if (!kayitModu && liste.length > DESTE_BOYUTU && durum.tumunuGoster) {
     const sonDurak = document.createElement("aside");
-    sonDurak.className = "durak-kart";
+    sonDurak.className = "deste-alt-kutu";
     sonDurak.innerHTML =
-      '<p class="durak-yazi">Şimdilik bütün sözlerin sonuna geldin.</p>' +
-      '<p class="durak-alt">Sonsuz kaydırma yok — dilersen akışı yeniden karıştırabilirsin.</p>';
+      '<p class="durak-yazi">Bütün sözlerin sonuna geldin.</p>' +
+      '<p class="durak-alt">Tekrar 5\'li kart destesine dönebilir ya da akışı karıştırabilirsin.</p>';
+    const eylemGrubu = document.createElement("div");
+    eylemGrubu.className = "deste-alt-eylemler";
+
+    const desteyeDonBtn = document.createElement("button");
+    desteyeDonBtn.type = "button";
+    desteyeDonBtn.className = "ikincil-btn";
+    desteyeDonBtn.textContent = "5'li desteye dön";
+    desteyeDonBtn.addEventListener("click", () => {
+      durum.tumunuGoster = false;
+      durum.desteBaslangic = 0;
+      guncelle();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
     const tekrarBtn = document.createElement("button");
     tekrarBtn.type = "button";
-    tekrarBtn.className = "ikincil-btn";
+    tekrarBtn.className = "birincil-btn";
     tekrarBtn.textContent = "Beni yeniden şaşırt";
     tekrarBtn.addEventListener("click", beniSasirt);
-    sonDurak.appendChild(tekrarBtn);
+
+    eylemGrubu.append(desteyeDonBtn, tekrarBtn);
+    sonDurak.appendChild(eylemGrubu);
     parca.appendChild(sonDurak);
   }
 
@@ -646,11 +718,13 @@ function beniSasirt() {
   el.aramaGirdisi.value = "";
   durum.siraliListe = karistir(ALINTILAR);
   durum.karisikMi = true;
+  durum.desteBaslangic = 0;
+  durum.tumunuGoster = false;
   girisTamamIsaretle();
   girisPaneliniAc(false);
   guncelle();
   window.scrollTo({ top: 0, behavior: "smooth" });
-  bildirimGoster("Akış senin için yeniden karıştırıldı.");
+  bildirimGoster("Senin için 5 yeni alıntı karıştırıldı.");
 }
 
 // --- Odak Modu (Tek Kart Kitap Sayfası) ---
@@ -860,6 +934,7 @@ function olaylariBagla() {
 
   el.aramaGirdisi.addEventListener("input", (e) => {
     durum.arama = e.target.value;
+    durum.desteBaslangic = 0;
     guncelle();
   });
 
@@ -1004,8 +1079,10 @@ function hashAlintiyaGit() {
 
   durum.gorunum = "akis";
   durum.seciliKategoriler.clear();
+  durum.seciliRuhHali = null;
   durum.arama = "";
   el.aramaGirdisi.value = "";
+  durum.tumunuGoster = true;
   girisPaneliniAc(false);
   guncelle();
 

@@ -782,30 +782,77 @@ input:focus-visible {
   color: var(--soluk);
 }
 
-/* --- Alıntı Akışı (Kâğıt üzerinde noktalı kömür ayraçlar + belirgin kategori rozeti) --- */
+/* --- Alıntı Akışı (Her alıntı ayrı bir karakalem kâğıt kartı) --- */
 .akis-listesi {
   display: flex;
   flex-direction: column;
+  gap: 18px;
 }
 
 .alinti-kart {
-  padding: 28px 6px 24px;
-  border-bottom: 2px dotted var(--k-ayrac);
+  background: var(--kagit);
+  border: 2px solid var(--komur);
+  border-radius: var(--egri);
+  padding: 22px 24px 18px;
   position: relative;
 }
 
-.alinti-kart:first-child {
-  padding-top: 12px;
+.alinti-kart:nth-child(even) {
+  border-radius: var(--egri2);
+}
+
+.alinti-kart::after {
+  content: "";
+  position: absolute;
+  inset: -4px -3px -3px -4px;
+  border: 1.1px solid var(--k-cizgi);
+  border-radius: inherit;
+  transform: rotate(0.28deg);
+  pointer-events: none;
+}
+
+.alinti-kart:nth-child(even)::after {
+  transform: rotate(-0.28deg);
 }
 
 .alinti-kart.odakli,
 .alinti-kart.vurgulu {
-  background: var(--kagit);
-  padding: 24px 20px 20px 24px;
-  margin: 8px 0;
-  border: 2.2px solid var(--komur);
+  border-width: 2.2px;
   box-shadow: inset 6px 0 0 var(--sari);
-  border-radius: var(--egri);
+  padding-left: 26px;
+}
+
+.deste-baslik {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0 2px;
+  font-size: 0.82rem;
+  color: var(--soluk);
+}
+
+.deste-baslik strong {
+  color: var(--komur);
+  font-weight: 700;
+}
+
+.deste-alt-kutu {
+  text-align: center;
+  padding: 24px 18px 26px;
+  background: var(--kagit);
+  border: 2px dashed var(--k-cizgi);
+  border-radius: var(--egri2);
+}
+
+.deste-alt-eylemler {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 16px;
+  margin-top: 14px;
 }
 
 .kart-ust-bilgi {

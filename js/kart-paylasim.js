@@ -182,6 +182,15 @@ function imzaVeKalemCiz(ctx, cx, y, ton, rast) {
   ctx.stroke();
 
   ctx.restore();
+
+  // Alt küçük domain imzası
+  ctx.save();
+  ctx.font = `500 20px ${SANS_FONT}`;
+  ctx.fillStyle = ton.kalemSoluk;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText("dediydi.com", cx, y + 40);
+  ctx.restore();
 }
 
 export function karakalemKartiCiz(canvas, alinti, secenekler = {}) {
