@@ -46,7 +46,7 @@ VARSAYILAN_LISTE: list[tuple[str, str, str]] = [
     ("Sabahattin Ali", "Edebiyat", "Melankoli"),
     ("Ahmet Hamdi Tanpınar", "Edebiyat", "Hayret"),
     ("Sait Faik Abasıyanık", "Edebiyat", "Melankoli"),
-    ("Mevlânâ Celâleddîn-i Rûmî", "Kutsal Metinler", "Sükûnet"),
+    ("Mevlânâ Celâleddîn-i Rûmî", "Edebiyat", "Sükûnet"),
     ("Yunus Emre", "Şiir", "Sükûnet"),
     ("Nâzım Hikmet", "Şiir", "Cesaret"),
     ("Cemal Süreya", "Şiir", "Melankoli"),

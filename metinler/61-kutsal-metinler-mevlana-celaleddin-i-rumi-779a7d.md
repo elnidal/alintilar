@@ -2,7 +2,7 @@
 id: vk-mevlana-celaleddin-i-rumi-779a7d
 yazar: Mevlânâ Celâleddîn-i Rûmî
 eser: 
-kategori: Kutsal Metinler
+kategori: Edebiyat
 ruh_hali: Sükûnet
 yil:
 hikayecisin_url:
