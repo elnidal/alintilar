@@ -1,5 +1,8 @@
 import { ALINTILAR, KATEGORILER, RUH_HALLERI } from "./metinler.js";
 import {
+  cizilenEkle,
+  cizilenSil,
+  cizilenleriGetir,
   girisTamamIsaretle,
   girisTamamMi,
   gorulenEkle,
@@ -9,12 +12,16 @@ import {
   kaydetDegistir,
   notKaydet,
   notlariGetir,
+  satirAraligiGetir,
+  satirAraligiKaydet,
   seciliKategorileriGetir,
   seciliKategorileriKaydet,
   temaGetir,
   temaKaydet,
   yaziBoyutuGetir,
   yaziBoyutuKaydet,
+  yaziFontuGetir,
+  yaziFontuKaydet,
 } from "./depo.js";
 import { karakalemKartiCiz, tuvaldenBlob } from "./kart-paylasim.js";
 
@@ -32,6 +39,8 @@ const durum = {
   desteBaslangic: 0,
   tumunuGoster: false,
   kaydedilenler: kaydedilenleriGetir(),
+  cizilenler: cizilenleriGetir(),
+  aktifSecim: null, // { alintiId, metin }
   gorulenler: gorulenleriGetir(),
   vurguluId: null,
   notlar: notlariGetir(),
@@ -51,10 +60,13 @@ const el = {
   sekmeAkis: document.getElementById("sekme-akis"),
   sekmeKaydedilenler: document.getElementById("sekme-kaydedilenler"),
   kayitSayaci: document.getElementById("kayit-sayaci"),
-  yaziBoyutBtn: document.getElementById("yazi-boyut-btn"),
-  yaziBoyutEtiket: document.getElementById("yazi-boyut-etiket"),
-  temaBtn: document.getElementById("tema-btn"),
-  temaIkon: document.getElementById("tema-ikon"),
+  aaBtn: document.getElementById("aa-btn"),
+  aaPanel: document.getElementById("aa-panel"),
+  cizilenlerBolumu: document.getElementById("cizilenler-bolumu"),
+  cizilenlerListesi: document.getElementById("cizilenler-listesi"),
+  secimCubugu: document.getElementById("secim-cubugu"),
+  secimCizBtn: document.getElementById("secim-ciz-btn"),
+  secimKartBtn: document.getElementById("secim-kart-btn"),
 
   girisPaneli: document.getElementById("giris-paneli"),
   girisKategoriler: document.getElementById("giris-kategoriler"),
@@ -153,29 +165,87 @@ async function panoyaKopyala(metin) {
   }
 }
 
-// --- Yazı Boyutu ---
-function yaziBoyutuUygula(boyut) {
-  el.html.setAttribute("data-yazi", boyut);
-  const etiketler = { kucuk: "A-", normal: "A", buyuk: "A+" };
-  if (el.yaziBoyutEtiket) {
-    el.yaziBoyutEtiket.textContent = etiketler[boyut] || "A";
-  }
+// --- Kindle Okuma Ayarları (Kâğıt / Yazı Tipi / Boyut / Satır Aralığı) ---
+function aaDugmeleriniGuncelle() {
+  const tema = el.html.getAttribute("data-tema") || "sepya";
+  const font = el.html.getAttribute("data-font") || "klasik";
+  const boyut = el.html.getAttribute("data-yazi") || "normal";
+  const aralik = el.html.getAttribute("data-aralik") || "rahat";
+
+  document.querySelectorAll("[data-aa-tema]").forEach((b) => b.classList.toggle("aktif", b.dataset.aaTema === tema));
+  document.querySelectorAll("[data-aa-font]").forEach((b) => b.classList.toggle("aktif", b.dataset.aaFont === font));
+  document.querySelectorAll("[data-aa-boyut]").forEach((b) => b.classList.toggle("aktif", b.dataset.aaBoyut === boyut));
+  document.querySelectorAll("[data-aa-aralik]").forEach((b) => b.classList.toggle("aktif", b.dataset.aaAralik === aralik));
 }
 
-// --- Tema ---
 function temaUygula(tema) {
   el.html.setAttribute("data-tema", tema);
   const metaTema = document.querySelector('meta[name="theme-color"]');
   if (metaTema) {
-    metaTema.setAttribute("content", tema === "koyu" ? "#171614" : "#EFE6D5");
+    const renkler = { acik: "#FAF9F6", sepya: "#EFE6D5", koyu: "#1A1916" };
+    metaTema.setAttribute("content", renkler[tema] || "#EFE6D5");
   }
-  if (tema === "koyu") {
-    el.temaBtn.title = "Gündüz kâğıdına geç";
-    el.temaIkon.innerHTML =
-      '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
-  } else {
-    el.temaBtn.title = "Gece kâğıdına geç";
-    el.temaIkon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  aaDugmeleriniGuncelle();
+}
+
+function yaziFontuUygula(font) {
+  el.html.setAttribute("data-font", font);
+  aaDugmeleriniGuncelle();
+}
+
+function yaziBoyutuUygula(boyut) {
+  el.html.setAttribute("data-yazi", boyut);
+  aaDugmeleriniGuncelle();
+}
+
+function satirAraligiUygula(aralik) {
+  el.html.setAttribute("data-aralik", aralik);
+  aaDugmeleriniGuncelle();
+}
+
+// --- Alıntı Metnini Altı Çizili Vurgularla Güvenli Çiz ---
+function vurguluMetinCiz(hedefEl, alinti) {
+  hedefEl.innerHTML = "";
+  const metin = alinti.metin;
+  const cizimler = durum.cizilenler.filter((c) => c.alintiId === alinti.id);
+
+  if (!cizimler.length) {
+    hedefEl.textContent = metin;
+    return;
+  }
+
+  // Eşleşen aralıkları bul (çakışmayan ilk eşleşmeler)
+  const araliklar = [];
+  for (const c of cizimler) {
+    const idx = metin.indexOf(c.metin);
+    if (idx !== -1) {
+      araliklar.push({ bas: idx, bit: idx + c.metin.length, id: c.id });
+    }
+  }
+  araliklar.sort((a, b) => a.bas - b.bas);
+
+  let imlec = 0;
+  for (const ar of araliklar) {
+    if (ar.bas < imlec) continue;
+    if (ar.bas > imlec) {
+      hedefEl.appendChild(document.createTextNode(metin.slice(imlec, ar.bas)));
+    }
+    const mark = document.createElement("mark");
+    mark.className = "alti-cizili";
+    mark.title = "Altını çizmeyi kaldırmak için tıkla";
+    mark.textContent = metin.slice(ar.bas, ar.bit);
+    mark.addEventListener("click", (e) => {
+      e.stopPropagation();
+      durum.cizilenler = cizilenSil(ar.id);
+      vurguluMetinCiz(hedefEl, alinti);
+      bildirimGoster("Altını çizme kaldırıldı.");
+      if (durum.gorunum === "kaydedilenler") guncelle();
+    });
+    hedefEl.appendChild(mark);
+    imlec = ar.bit;
+  }
+  if (imlec < metin.length) {
+    hedefEl.appendChild(document.createTextNode(metin.slice(imlec)));
   }
 }
 
@@ -404,10 +474,11 @@ function kartOlustur(alinti) {
   ust.append(katEtiket, sureEtiket);
   makale.appendChild(ust);
 
-  // Alıntı metni
+  // Alıntı metni (varsa altı çizili bölümlerle)
   const blockquote = document.createElement("blockquote");
   blockquote.className = `kart-metin${alinti.siir ? " siir" : ""}`;
-  blockquote.textContent = alinti.metin;
+  blockquote.dataset.alintiId = alinti.id;
+  vurguluMetinCiz(blockquote, alinti);
   makale.appendChild(blockquote);
 
   // Yazar (tıklanabilir) + Eser + Yıl
@@ -563,15 +634,70 @@ function guncelle() {
   el.sekmeKaydedilenler.classList.toggle("aktif", kayitModu);
   el.sekmeKaydedilenler.setAttribute("aria-pressed", String(kayitModu));
 
-  // Kayıt sayacı
+  // Kayıt + Altını çizdiklerim sayacı
   const kayitAdet = durum.kaydedilenler.length;
-  el.kayitSayaci.textContent = String(kayitAdet);
-  el.kayitSayaci.hidden = kayitAdet === 0;
+  const cizimAdet = durum.cizilenler.length;
+  const toplamKisisel = kayitAdet + cizimAdet;
+  el.kayitSayaci.textContent = String(toplamKisisel);
+  el.kayitSayaci.hidden = toplamKisisel === 0;
 
   // Kontrol alanları
   el.kontrolAlani.hidden = kayitModu;
   el.kayitBaslikBandi.hidden = !kayitModu;
-  el.disaAktarBtn.hidden = kayitAdet === 0;
+  el.disaAktarBtn.hidden = toplamKisisel === 0;
+
+  // Altını çizdiklerim bölümü (yalnızca Kaydettiklerim sekmesinde ve çizim varsa)
+  if (kayitModu && cizimAdet > 0) {
+    el.cizilenlerBolumu.hidden = false;
+    el.cizilenlerListesi.innerHTML = "";
+    const harita = new Map(ALINTILAR.map((a) => [a.id, a]));
+    for (const c of durum.cizilenler) {
+      const kaynakAlinti = harita.get(c.alintiId);
+      const oge = document.createElement("div");
+      oge.className = "cizilen-oge";
+
+      const p = document.createElement("p");
+      p.className = "cizilen-metin";
+      p.textContent = `“${c.metin}”`;
+
+      const alt = document.createElement("div");
+      alt.className = "cizilen-alt";
+      const kim = document.createElement("span");
+      kim.textContent = kaynakAlinti
+        ? `— ${kaynakAlinti.yazar}${kaynakAlinti.eser ? `, ${kaynakAlinti.eser}` : ""}`
+        : "";
+
+      const eylemler = document.createElement("div");
+      eylemler.className = "cizilen-eylemler";
+
+      const kartYapBtn = document.createElement("button");
+      kartYapBtn.type = "button";
+      kartYapBtn.className = "kucuk-btn dis-cizgisiz";
+      kartYapBtn.textContent = "Kart yap";
+      kartYapBtn.addEventListener("click", () => {
+        if (kaynakAlinti) {
+          paylasModaliAc({ ...kaynakAlinti, metin: c.metin });
+        }
+      });
+
+      const silBtn = document.createElement("button");
+      silBtn.type = "button";
+      silBtn.className = "kucuk-btn dis-cizgisiz";
+      silBtn.textContent = "Kaldır";
+      silBtn.addEventListener("click", () => {
+        durum.cizilenler = cizilenSil(c.id);
+        bildirimGoster("Altını çizme kaldırıldı.");
+        guncelle();
+      });
+
+      eylemler.append(kartYapBtn, silBtn);
+      alt.append(kim, eylemler);
+      oge.append(p, alt);
+      el.cizilenlerListesi.appendChild(oge);
+    }
+  } else {
+    el.cizilenlerBolumu.hidden = true;
+  }
 
   if (!kayitModu) {
     kategoriCubugunuCiz();
@@ -591,6 +717,10 @@ function guncelle() {
   }
 
   if (liste.length === 0) {
+    if (kayitModu && durum.cizilenler.length > 0) {
+      el.bosDurum.hidden = true;
+      return;
+    }
     el.bosDurum.hidden = false;
     if (kayitModu) {
       el.bosBaslik.textContent = "Henüz kaydettiğin bir alıntı yok.";
@@ -893,21 +1023,97 @@ function olaylariBagla() {
     guncelle();
   });
 
-  el.temaBtn.addEventListener("click", () => {
-    const yeni = el.html.getAttribute("data-tema") === "koyu" ? "acik" : "koyu";
-    temaUygula(yeni);
-    temaKaydet(yeni);
-  });
-
-  if (el.yaziBoyutBtn) {
-    el.yaziBoyutBtn.addEventListener("click", () => {
-      const sira = ["kucuk", "normal", "buyuk"];
-      const mevcut = el.html.getAttribute("data-yazi") || "normal";
-      const yeni = sira[(sira.indexOf(mevcut) + 1) % sira.length];
-      yaziBoyutuUygula(yeni);
-      yaziBoyutuKaydet(yeni);
+  // Aa okuma paneli aç/kapa & seçenekler
+  if (el.aaBtn && el.aaPanel) {
+    el.aaBtn.addEventListener("click", () => {
+      const acik = el.aaPanel.hidden;
+      el.aaPanel.hidden = !acik;
+      el.aaBtn.setAttribute("aria-expanded", String(acik));
     });
   }
+
+  document.querySelectorAll("[data-aa-tema]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      temaUygula(btn.dataset.aaTema);
+      temaKaydet(btn.dataset.aaTema);
+    });
+  });
+
+  document.querySelectorAll("[data-aa-font]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      yaziFontuUygula(btn.dataset.aaFont);
+      yaziFontuKaydet(btn.dataset.aaFont);
+    });
+  });
+
+  document.querySelectorAll("[data-aa-boyut]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      yaziBoyutuUygula(btn.dataset.aaBoyut);
+      yaziBoyutuKaydet(btn.dataset.aaBoyut);
+    });
+  });
+
+  document.querySelectorAll("[data-aa-aralik]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      satirAraligiUygula(btn.dataset.aaAralik);
+      satirAraligiKaydet(btn.dataset.aaAralik);
+    });
+  });
+
+  // Metin seçimi → yüzen "Altını çiz / Kart yap" çubuğu
+  const secimiKontrolEt = () => {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed) {
+      el.secimCubugu.hidden = true;
+      durum.aktifSecim = null;
+      return;
+    }
+    const metin = sel.toString().trim();
+    if (metin.length < 4) {
+      el.secimCubugu.hidden = true;
+      durum.aktifSecim = null;
+      return;
+    }
+    const dugum = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
+    const blok = dugum && dugum.closest && dugum.closest(".kart-metin[data-alinti-id]");
+    if (!blok) {
+      el.secimCubugu.hidden = true;
+      durum.aktifSecim = null;
+      return;
+    }
+
+    const aralik = sel.getRangeAt(0).getBoundingClientRect();
+    durum.aktifSecim = { alintiId: blok.dataset.alintiId, metin };
+    el.secimCubugu.style.left = `${Math.max(80, Math.min(window.innerWidth - 80, aralik.left + aralik.width / 2))}px`;
+    el.secimCubugu.style.top = `${Math.max(54, aralik.top - 10)}px`;
+    el.secimCubugu.hidden = false;
+  };
+
+  document.addEventListener("mouseup", () => setTimeout(secimiKontrolEt, 10));
+  document.addEventListener("touchend", () => setTimeout(secimiKontrolEt, 40));
+
+  el.secimCizBtn.addEventListener("click", () => {
+    if (!durum.aktifSecim) return;
+    const { alintiId, metin } = durum.aktifSecim;
+    durum.cizilenler = cizilenEkle(alintiId, metin);
+    window.getSelection()?.removeAllRanges();
+    el.secimCubugu.hidden = true;
+    durum.aktifSecim = null;
+    bildirimGoster("Altı çizildi · Kaydettiklerim'e eklendi.");
+    guncelle();
+  });
+
+  el.secimKartBtn.addEventListener("click", () => {
+    if (!durum.aktifSecim) return;
+    const { alintiId, metin } = durum.aktifSecim;
+    const alinti = ALINTILAR.find((a) => a.id === alintiId);
+    window.getSelection()?.removeAllRanges();
+    el.secimCubugu.hidden = true;
+    durum.aktifSecim = null;
+    if (alinti) {
+      paylasModaliAc({ ...alinti, metin });
+    }
+  });
 
   if (el.mobilSuzBtn && el.suzCekmece) {
     el.mobilSuzBtn.addEventListener("click", () => {
@@ -1161,7 +1367,9 @@ function hashAlintiyaGit() {
 // --- Başlat ---
 function baslat() {
   temaUygula(temaGetir());
+  yaziFontuUygula(yaziFontuGetir());
   yaziBoyutuUygula(yaziBoyutuGetir());
+  satirAraligiUygula(satirAraligiGetir());
   olaylariBagla();
   window.addEventListener("hashchange", hashAlintiyaGit);
 

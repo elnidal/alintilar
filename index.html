@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr" data-tema="acik">
+<html lang="tr" data-tema="sepya">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -103,15 +103,51 @@
           <span class="nav-etiket">Kaydettiklerim</span>
           <span class="sayac-rozet" id="kayit-sayaci" hidden>0</span>
         </button>
-        <button type="button" class="ikon-btn yazi-boyut-btn" id="yazi-boyut-btn" title="Yazı boyutunu değiştir (A)" aria-label="Yazı boyutunu değiştir">
-          <span class="yazi-boyut-etiket" id="yazi-boyut-etiket">A</span>
-        </button>
-        <button type="button" class="ikon-btn" id="tema-btn" title="Gece kâğıdına geç" aria-label="Tema değiştir">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="tema-ikon">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
+        <button type="button" class="nav-btn aa-btn" id="aa-btn" aria-expanded="false" aria-controls="aa-panel" title="Okuma ayarları: arka plan, yazı tipi, boyut ve satır aralığı">
+          <span>Aa</span>
         </button>
       </nav>
+    </div>
+
+    <!-- Kindle Tarzı Okuma Araç Kutusu (Aa) -->
+    <div class="aa-panel" id="aa-panel" hidden role="region" aria-label="Okuma ayarları">
+      <div class="aa-panel-ic">
+        <div class="aa-grup">
+          <span class="aa-etiket">Kâğıt</span>
+          <div class="aa-secenekler" role="group" aria-label="Arka plan tonu">
+            <button type="button" class="aa-hap" data-aa-tema="acik">Açık</button>
+            <button type="button" class="aa-hap" data-aa-tema="sepya">Sepya</button>
+            <button type="button" class="aa-hap" data-aa-tema="koyu">Koyu</button>
+          </div>
+        </div>
+
+        <div class="aa-grup">
+          <span class="aa-etiket">Yazı Tipi</span>
+          <div class="aa-secenekler" role="group" aria-label="Okuma fontu">
+            <button type="button" class="aa-hap" data-aa-font="klasik">Klasik</button>
+            <button type="button" class="aa-hap" data-aa-font="kitap">Kitap</button>
+            <button type="button" class="aa-hap" data-aa-font="yalin">Yalın</button>
+          </div>
+        </div>
+
+        <div class="aa-grup">
+          <span class="aa-etiket">Boyut</span>
+          <div class="aa-secenekler" role="group" aria-label="Yazı boyutu">
+            <button type="button" class="aa-hap" data-aa-boyut="kucuk">A-</button>
+            <button type="button" class="aa-hap" data-aa-boyut="normal">A</button>
+            <button type="button" class="aa-hap" data-aa-boyut="buyuk">A+</button>
+          </div>
+        </div>
+
+        <div class="aa-grup">
+          <span class="aa-etiket">Satır Aralığı</span>
+          <div class="aa-secenekler" role="group" aria-label="Satır aralığı">
+            <button type="button" class="aa-hap" data-aa-aralik="siki">Sıkı</button>
+            <button type="button" class="aa-hap" data-aa-aralik="rahat">Rahat</button>
+            <button type="button" class="aa-hap" data-aa-aralik="genis">Geniş</button>
+          </div>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -230,6 +266,12 @@
           </svg>
           <span>.txt indir</span>
         </button>
+      </section>
+
+      <!-- Altını Çizdiklerim (Kaydettiklerim sekmesinde görünür) -->
+      <section class="cizilenler-bolumu" id="cizilenler-bolumu" hidden aria-label="Altını çizdiklerim">
+        <h3 class="cizilenler-baslik">Altını çizdiklerim</h3>
+        <div class="cizilenler-listesi" id="cizilenler-listesi"></div>
       </section>
 
       <!-- Alıntı Akışı -->
@@ -353,6 +395,12 @@
         </button>
       </div>
     </div>
+  </div>
+
+  <!-- Metin Seçim Çubuğu (Altını çiz / Alıntı kartı yap) -->
+  <div class="secim-cubugu" id="secim-cubugu" hidden role="toolbar" aria-label="Seçili metin işlemleri">
+    <button type="button" class="secim-btn secim-ciz" id="secim-ciz-btn">Altını çiz</button>
+    <button type="button" class="secim-btn secim-kart" id="secim-kart-btn">Kart yap</button>
   </div>
 
   <!-- Bildirim (Toast) -->

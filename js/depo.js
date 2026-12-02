@@ -4,10 +4,13 @@
 const ANAHTARLAR = {
   KAYDEDILENLER: "alintila_kaydedilenler_v1",
   NOTLAR: "alintila_notlar_v1",
+  CIZILENLER: "alintila_cizilenler_v1",
   SECILI_KATEGORILER: "alintila_kategoriler_v1",
   GIRIS_TAMAM: "alintila_giris_tamam_v1",
   TEMA: "alintila_tema_v1",
   YAZI_BOYUTU: "alintila_yazi_boyutu_v1",
+  YAZI_FONTU: "alintila_yazi_fontu_v1",
+  SATIR_ARALIGI: "alintila_satir_araligi_v1",
   GORULENLER: "alintila_gorulenler_v1",
 };
 
@@ -61,12 +64,52 @@ export function girisTamamIsaretle() {
 
 export function temaGetir() {
   const kayitli = guvenliOku(ANAHTARLAR.TEMA, null);
-  if (kayitli === "koyu" || kayitli === "acik") return kayitli;
-  return "acik";
+  if (kayitli === "koyu" || kayitli === "acik" || kayitli === "sepya") return kayitli;
+  return "sepya";
 }
 
 export function temaKaydet(tema) {
   guvenliYaz(ANAHTARLAR.TEMA, tema);
+}
+
+export function yaziFontuGetir() {
+  const f = guvenliOku(ANAHTARLAR.YAZI_FONTU, "klasik");
+  return f === "kitap" || f === "yalin" ? f : "klasik";
+}
+
+export function yaziFontuKaydet(font) {
+  guvenliYaz(ANAHTARLAR.YAZI_FONTU, font);
+}
+
+export function satirAraligiGetir() {
+  const s = guvenliOku(ANAHTARLAR.SATIR_ARALIGI, "rahat");
+  return s === "siki" || s === "genis" ? s : "rahat";
+}
+
+export function satirAraligiKaydet(aralik) {
+  guvenliYaz(ANAHTARLAR.SATIR_ARALIGI, aralik);
+}
+
+export function cizilenleriGetir() {
+  const liste = guvenliOku(ANAHTARLAR.CIZILENLER, []);
+  return Array.isArray(liste) ? liste : [];
+}
+
+export function cizilenEkle(alintiId, metin) {
+  const temiz = (metin || "").trim();
+  if (!temiz) return cizilenleriGetir();
+  const mevcut = cizilenleriGetir().filter(
+    (c) => !(c.alintiId === alintiId && c.metin === temiz)
+  );
+  const yeni = [{ id: `${alintiId}-${Date.now()}`, alintiId, metin: temiz }, ...mevcut];
+  guvenliYaz(ANAHTARLAR.CIZILENLER, yeni);
+  return yeni;
+}
+
+export function cizilenSil(cizimId) {
+  const yeni = cizilenleriGetir().filter((c) => c.id !== cizimId);
+  guvenliYaz(ANAHTARLAR.CIZILENLER, yeni);
+  return yeni;
 }
 
 export function notlariGetir() {
