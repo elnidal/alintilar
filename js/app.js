@@ -221,13 +221,24 @@ function kartOlustur(alinti) {
   makale.className = "alinti-kart";
   makale.dataset.id = alinti.id;
 
-  // Üst bilgi: kategori + okuma süresi
+  // Üst bilgi: kategori (tıklanabilir) + okuma süresi
   const ust = document.createElement("div");
   ust.className = "kart-ust-bilgi";
 
-  const katEtiket = document.createElement("span");
+  const katEtiket = document.createElement("button");
+  katEtiket.type = "button";
   katEtiket.className = "kart-kategori";
   katEtiket.textContent = alinti.kategori;
+  katEtiket.title = `${alinti.kategori} kategorisini süz`;
+  katEtiket.addEventListener("click", () => {
+    durum.gorunum = "akis";
+    durum.seciliKategoriler = new Set([alinti.kategori]);
+    seciliKategorileriKaydet([alinti.kategori]);
+    durum.arama = "";
+    el.aramaGirdisi.value = "";
+    guncelle();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
 
   const sureEtiket = document.createElement("span");
   sureEtiket.className = "kart-sure";
@@ -242,13 +253,24 @@ function kartOlustur(alinti) {
   blockquote.textContent = alinti.metin;
   makale.appendChild(blockquote);
 
-  // Yazar + Eser + Yıl
+  // Yazar (tıklanabilir) + Eser + Yıl
   const kaynak = document.createElement("div");
   kaynak.className = "kart-kaynak";
 
-  const yazar = document.createElement("span");
+  const yazar = document.createElement("button");
+  yazar.type = "button";
   yazar.className = "kart-yazar";
   yazar.textContent = `— ${alinti.yazar}`;
+  yazar.title = `${alinti.yazar} alıntılarını süz`;
+  yazar.addEventListener("click", () => {
+    durum.gorunum = "akis";
+    durum.seciliKategoriler.clear();
+    seciliKategorileriKaydet([]);
+    durum.arama = alinti.yazar;
+    el.aramaGirdisi.value = alinti.yazar;
+    guncelle();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
   kaynak.appendChild(yazar);
 
   if (alinti.eser) {
@@ -283,7 +305,7 @@ function kartOlustur(alinti) {
   const eylemler = document.createElement("div");
   eylemler.className = "kart-eylemler";
 
-  // Kaydet
+  // Kaydet (akışta sayfa zıplaması olmadan yerinde günceller)
   const kaydetBtn = document.createElement("button");
   kaydetBtn.type = "button";
   kaydetBtn.className = `eylem-btn${kaydedildi ? " kaydedildi" : ""}`;
@@ -295,7 +317,20 @@ function kartOlustur(alinti) {
     const sonuc = kaydetDegistir(alinti.id);
     durum.kaydedilenler = sonuc.liste;
     bildirimGoster(sonuc.kaydedildi ? "Cihazına kaydedildi." : "Kaydettiklerinden çıkarıldı.");
-    guncelle();
+
+    const kayitAdet = durum.kaydedilenler.length;
+    el.kayitSayaci.textContent = String(kayitAdet);
+    el.kayitSayaci.hidden = kayitAdet === 0;
+    el.disaAktarBtn.hidden = kayitAdet === 0;
+
+    if (durum.gorunum === "kaydedilenler") {
+      guncelle();
+    } else {
+      kaydetBtn.classList.toggle("kaydedildi", sonuc.kaydedildi);
+      kaydetBtn.setAttribute("aria-pressed", String(sonuc.kaydedildi));
+      const etiket = kaydetBtn.querySelector("span");
+      if (etiket) etiket.textContent = sonuc.kaydedildi ? "Kaydedildi" : "Kaydet";
+    }
   });
 
   // Karakalem kart paylaşımı
@@ -316,7 +351,22 @@ function kartOlustur(alinti) {
     "<span>Kopyala</span>";
   kopyalaBtn.addEventListener("click", () => panoyaKopyala(metniBicimle(alinti)));
 
-  eylemler.append(kaydetBtn, paylasBtn, kopyalaBtn);
+  // Tek alıntıya doğrudan bağlantı (#id)
+  const linkBtn = document.createElement("button");
+  linkBtn.type = "button";
+  linkBtn.className = "eylem-btn";
+  linkBtn.title = "Bu alıntının bağlantısını kopyala";
+  linkBtn.innerHTML =
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>' +
+    "<span>Bağlantı</span>";
+  linkBtn.addEventListener("click", async () => {
+    const url = `${window.location.origin}${window.location.pathname}#${alinti.id}`;
+    history.replaceState(null, "", `#${alinti.id}`);
+    await panoyaKopyala(url);
+    bildirimGoster("Alıntı bağlantısı kopyalandı.");
+  });
+
+  eylemler.append(kaydetBtn, paylasBtn, kopyalaBtn, linkBtn);
   makale.appendChild(eylemler);
 
   return makale;
@@ -612,10 +662,40 @@ function olaylariBagla() {
   });
 }
 
+// --- Hash Permalink (#id) Odaklama ---
+function hashAlintiyaGit() {
+  const ham = window.location.hash.replace(/^#/, "").trim();
+  if (!ham || ham === "akis") return;
+  const varMi = ALINTILAR.some((a) => a.id === ham);
+  if (!varMi) return;
+
+  durum.gorunum = "akis";
+  durum.seciliKategoriler.clear();
+  durum.arama = "";
+  el.aramaGirdisi.value = "";
+  girisPaneliniAc(false);
+  guncelle();
+
+  const kart = el.akisListesi.querySelector(`.alinti-kart[data-id="${CSS.escape(ham)}"]`);
+  if (kart) {
+    el.akisListesi.querySelectorAll(".alinti-kart.vurgulu").forEach((k) => k.classList.remove("vurgulu"));
+    kart.classList.add("vurgulu");
+    kart.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+
 // --- Başlat ---
 function baslat() {
   temaUygula(temaGetir());
   olaylariBagla();
+  window.addEventListener("hashchange", hashAlintiyaGit);
+
+  const hashVar = window.location.hash.replace(/^#/, "").trim();
+  if (hashVar && ALINTILAR.some((a) => a.id === hashVar)) {
+    hashAlintiyaGit();
+    return;
+  }
+
   if (!girisTamamMi()) {
     girisPaneliniAc(true);
   }

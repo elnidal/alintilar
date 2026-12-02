@@ -17,6 +17,18 @@ const TONLAR = {
     noktaKoyu: "rgba(30, 28, 25, 0.032)",
     noktaAcik: "rgba(255, 255, 255, 0.28)",
   },
+  sepya: {
+    zemin: "#E8DCC5",
+    zeminIc: "#EFE5D1",
+    kalem: "#2B2118",
+    kalemOrta: "#5D4B3B",
+    kalemSoluk: "#88735F",
+    sepya: "#6E4726",
+    cizgi: "rgba(43, 33, 24, 0.28)",
+    cizgiInce: "rgba(43, 33, 24, 0.13)",
+    noktaKoyu: "rgba(65, 45, 25, 0.045)",
+    noktaAcik: "rgba(255, 248, 232, 0.24)",
+  },
   komur: {
     zemin: "#191816",
     zeminIc: "#211F1C",
@@ -178,7 +190,7 @@ export function karakalemKartiCiz(canvas, alinti, secenekler = {}) {
   const ton = TONLAR[tonAdi] || TONLAR.kagit;
 
   const W = 1080;
-  const H = oran === "kare" ? 1080 : 1350;
+  const H = oran === "kare" ? 1080 : oran === "hikaye" ? 1920 : 1350;
   canvas.width = W;
   canvas.height = H;
 
@@ -217,38 +229,40 @@ export function karakalemKartiCiz(canvas, alinti, secenekler = {}) {
   elCizimiDikdortgen(ctx, kenar + 14, kenar + 14, W - (kenar + 14) * 2, H - (kenar + 14) * 2, rast);
 
   // 4. Üst kategori etiketi
+  const ustBosluk = oran === "hikaye" ? 130 : 72;
   ctx.fillStyle = ton.sepya;
   ctx.font = `600 24px ${SANS_FONT}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(alinti.kategori.toLocaleUpperCase("tr-TR"), W / 2, kenar + 72);
+  ctx.fillText(alinti.kategori.toLocaleUpperCase("tr-TR"), W / 2, kenar + ustBosluk);
 
   // İnce ayraç çizgisi
   ctx.strokeStyle = ton.cizgi;
   ctx.lineWidth = 1.4;
-  elCizimiCizgi(ctx, W / 2 - 44, kenar + 104, W / 2 + 44, kenar + 104, rast, 1.0);
+  elCizimiCizgi(ctx, W / 2 - 44, kenar + ustBosluk + 32, W / 2 + 44, kenar + ustBosluk + 32, rast, 1.0);
 
   // 5. Büyük açılış tırnak işareti (soluk karakalem)
   ctx.fillStyle = ton.cizgiInce;
   ctx.font = `700 180px ${SERIF_FONT}`;
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
-  ctx.fillText("“", kenar + 52, kenar + 115);
+  ctx.fillText("“", kenar + 52, kenar + ustBosluk + 48);
 
   // 6. Alıntı metni — uzunluğa göre dinamik punto
   const icGenislik = W - (kenar + 82) * 2;
   const uzunluk = alinti.metin.length;
   let punto = uzunluk < 70 ? 58 : uzunluk < 140 ? 48 : uzunluk < 220 ? 42 : 36;
   if (oran === "kare" && uzunluk > 160) punto -= 4;
+  if (oran === "hikaye") punto += 6;
 
   const stil = alinti.siir ? "italic" : "normal";
   ctx.font = `${stil} 400 ${punto}px ${SERIF_FONT}`;
   const satirlar = satirlaraBol(ctx, alinti.metin, icGenislik, alinti.siir);
-  const satirYuksekligi = Math.round(punto * 1.52);
+  const satirYuksekligi = Math.round(punto * 1.54);
   const toplamMetinH = satirlar.length * satirYuksekligi;
 
-  const metinUstSinir = kenar + 180;
-  const metinAltSinir = H - kenar - 255;
+  const metinUstSinir = kenar + (oran === "hikaye" ? 280 : 180);
+  const metinAltSinir = H - kenar - (oran === "hikaye" ? 360 : 255);
   const ortaY = (metinUstSinir + metinAltSinir) / 2;
   let y = ortaY - toplamMetinH / 2 + punto * 0.8;
 
