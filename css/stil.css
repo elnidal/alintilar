@@ -252,13 +252,128 @@ input:focus-visible {
   background: var(--sari-yumusak);
 }
 
-/* --- Ana Okuma Sütunu --- */
+/* --- Ana Düzen (Mobilde tek sütun, masaüstünde Hikayecisin gibi sol ray + sağ okuma sahnesi) --- */
+.ust-cubuk-ic {
+  max-width: 1040px;
+}
+
 .ana-alan {
   width: 100%;
-  max-width: var(--max-genislik);
+  max-width: 1040px;
   margin: 0 auto;
   padding: 22px 18px 56px;
   flex: 1;
+}
+
+.sol-ray {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 2px dotted var(--k-ayrac);
+}
+
+.ray-bolum {
+  margin-bottom: 14px;
+}
+
+.ray-bolum:last-of-type {
+  margin-bottom: 0;
+}
+
+.ray-baslik {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--soluk);
+}
+
+.sag-sahne {
+  min-width: 0;
+}
+
+@media (min-width: 880px) {
+  .ana-alan {
+    display: grid;
+    grid-template-columns: 332px minmax(0, 1fr);
+    gap: 44px;
+    align-items: start;
+    padding: 30px 28px 64px;
+  }
+
+  .ana-alan:has(> .sol-ray[hidden]) {
+    display: block;
+    max-width: 680px;
+  }
+
+  .sol-ray {
+    position: sticky;
+    top: 82px;
+    margin-bottom: 0;
+    padding-bottom: 0;
+    padding-right: 28px;
+    border-bottom: none;
+    border-right: 2px dotted var(--k-ayrac);
+  }
+
+  /* Sol rayda düzenli 2 sütunlu kategori ve ruh hâli ızgarası */
+  .sol-ray .kategori-cubugu,
+  .sol-ray .ruh-hali-cubugu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0;
+  }
+
+  .sol-ray .kategori-hap {
+    justify-content: space-between;
+    padding: 7px 10px;
+    font-size: 0.79rem;
+    white-space: nowrap;
+    width: 100%;
+  }
+
+  .sol-ray .ruh-hali-satiri {
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .sol-ray .ruh-hap {
+    width: 100%;
+    text-align: center;
+    padding: 6px 8px;
+  }
+
+  .sol-ray .arac-satiri {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .sol-ray .arama-kutusu {
+    flex: none;
+    width: 100%;
+  }
+
+  .sol-ray .arac-butonlar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .sol-ray #sasirt-btn {
+    grid-column: 1 / -1;
+    padding: 9px 14px;
+    font-size: 0.9rem;
+  }
+
+  .sol-ray .kucuk-btn.dis-cizgisiz {
+    justify-self: end;
+  }
+
+  .sag-sahne {
+    max-width: 620px;
+  }
 }
 
 /* --- Giriş Paneli (Hikayecisin "Nasıl Bir Şey Okumak İstersin?" hissi) --- */
@@ -1168,6 +1283,40 @@ kbd {
   border: 1.5px solid var(--k-cizgi);
   border-radius: 4px;
   background: var(--kagit);
+}
+
+@media (max-width: 879px) {
+  .ray-baslik {
+    display: none;
+  }
+
+  .sol-ray .kategori-cubugu {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 6px;
+  }
+
+  .sol-ray .kategori-cubugu::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sol-ray .ruh-hali-satiri {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .sol-ray .ruh-hali-satiri::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sol-ray .ruh-hali-cubugu {
+    flex-wrap: nowrap;
+  }
 }
 
 /* --- Mobil İyileştirmeler --- */

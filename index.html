@@ -112,46 +112,19 @@
   </header>
 
   <main class="ana-alan">
-    <!-- Giriş: Kategori Seçimi veya "Beni şaşırt" -->
-    <section class="giris-paneli" id="giris-paneli" hidden aria-labelledby="giris-baslik">
-      <div class="giris-kart">
-        <p class="ust-etiket">Algoritmasız · Reklamsız · En fazla 1 dakika</p>
-        <h1 class="giris-baslik" id="giris-baslik">Bugün hangi sözlerle yaşamak istersin?</h1>
-        <p class="giris-aciklama">
-          İlgilendiğin alanları seçerek kendi akışını kur ya da <strong>Beni şaşırt</strong> diyerek
-          sıralamayı kurşun kaleme bırak. Hesap yok, çerez yok, izleme yok.
-        </p>
-
-        <div class="giris-kategoriler" id="giris-kategoriler" role="group" aria-label="Kategori seçimi"></div>
-
-        <div class="giris-eylemler">
-          <button type="button" class="birincil-btn" id="giris-baslat-btn">
-            Akışı Başlat
-          </button>
-          <button type="button" class="ikincil-btn" id="giris-sasirt-btn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="16 3 21 3 21 8"/>
-              <line x1="4" y1="20" x2="21" y2="3"/>
-              <polyline points="21 16 21 21 16 21"/>
-              <line x1="15" y1="15" x2="21" y2="21"/>
-              <line x1="4" y1="4" x2="9" y2="9"/>
-            </svg>
-            Beni şaşırt
-          </button>
-        </div>
+    <!-- Sol Kontrol Rayı (Masaüstünde sabit, düzenli 2 sütunlu grid; mobilde kompakt üst şerit) -->
+    <aside class="sol-ray" id="kontrol-alani" aria-label="Süzgeçler ve kontroller">
+      <div class="ray-bolum">
+        <p class="ray-baslik">Kategoriler</p>
+        <div class="kategori-cubugu" id="kategori-cubugu" role="group" aria-label="Kategorilere göre süz"></div>
       </div>
-    </section>
 
-    <!-- Akış Kontrol Çubuğu -->
-    <section class="kontrol-alani" id="kontrol-alani">
-      <div class="kategori-cubugu" id="kategori-cubugu" role="group" aria-label="Kategorilere göre süz"></div>
-
-      <div class="ruh-hali-satiri" aria-label="Ruh hâline göre süz">
-        <span class="ruh-hali-etiket">Ruh hâli:</span>
+      <div class="ray-bolum ruh-hali-satiri" aria-label="Ruh hâline göre süz">
+        <p class="ray-baslik ruh-hali-etiket">Ruh hâli</p>
         <div class="ruh-hali-cubugu" id="ruh-hali-cubugu" role="group"></div>
       </div>
 
-      <div class="arac-satiri">
+      <div class="ray-bolum arac-satiri">
         <label class="arama-kutusu" aria-label="Alıntılarda ara">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8"/>
@@ -161,14 +134,6 @@
         </label>
 
         <div class="arac-butonlar">
-          <button type="button" class="kucuk-btn" id="odak-modu-btn" title="Tek kart odak okuma modu (o)">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-            </svg>
-            <span>Odak</span>
-          </button>
-
           <button type="button" class="kucuk-btn" id="sasirt-btn" title="Akışı rastgele karıştır (r)">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="16 3 21 3 21 8"/>
@@ -180,6 +145,14 @@
             <span>Beni şaşırt</span>
           </button>
 
+          <button type="button" class="kucuk-btn" id="odak-modu-btn" title="Tek kart odak okuma modu (o)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            </svg>
+            <span>Odak</span>
+          </button>
+
           <button type="button" class="kucuk-btn dis-cizgisiz" id="tercih-ac-btn" title="Giriş seçimini aç">
             Seçimi düzenle
           </button>
@@ -187,38 +160,71 @@
       </div>
 
       <div class="akis-durum" id="akis-durum" aria-live="polite"></div>
-    </section>
+    </aside>
 
-    <!-- Günün Sözü -->
-    <section class="gunun-sozu-alani" id="gunun-sozu-alani" hidden aria-label="Günün sözü"></section>
+    <!-- Sağ Okuma Sahnesi -->
+    <div class="sag-sahne">
+      <!-- Giriş: Kategori Seçimi veya "Beni şaşırt" -->
+      <section class="giris-paneli" id="giris-paneli" hidden aria-labelledby="giris-baslik">
+        <div class="giris-kart">
+          <p class="ust-etiket">Algoritmasız · Reklamsız · En fazla 1 dakika</p>
+          <h1 class="giris-baslik" id="giris-baslik">Bugün hangi sözlerle yaşamak istersin?</h1>
+          <p class="giris-aciklama">
+            İlgilendiğin alanları seçerek kendi akışını kur ya da <strong>Beni şaşırt</strong> diyerek
+            sıralamayı kurşun kaleme bırak. Hesap yok, çerez yok, izleme yok.
+          </p>
 
-    <!-- Kaydettiklerim Üst Bilgi Bandı -->
-    <section class="kayit-baslik-bandi" id="kayit-baslik-bandi" hidden>
-      <div>
-        <h2 class="bolum-baslik">Kaydettiklerim</h2>
-        <p class="gizlilik-notu">
-          Hesap yok, çerez yok, izleme yok. Kaydettiğin alıntılar yalnızca bu cihazda saklanır.
-        </p>
-      </div>
-      <button type="button" class="kucuk-btn" id="disa-aktar-btn" hidden>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-          <polyline points="7 10 12 15 17 10"/>
-          <line x1="12" y1="15" x2="12" y2="3"/>
-        </svg>
-        <span>.txt indir</span>
-      </button>
-    </section>
+          <div class="giris-kategoriler" id="giris-kategoriler" role="group" aria-label="Kategori seçimi"></div>
 
-    <!-- Alıntı Akışı -->
-    <section class="akis-listesi" id="akis-listesi" aria-label="Alıntı akışı"></section>
+          <div class="giris-eylemler">
+            <button type="button" class="birincil-btn" id="giris-baslat-btn">
+              Akışı Başlat
+            </button>
+            <button type="button" class="ikincil-btn" id="giris-sasirt-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 3 21 3 21 8"/>
+                <line x1="4" y1="20" x2="21" y2="3"/>
+                <polyline points="21 16 21 21 16 21"/>
+                <line x1="15" y1="15" x2="21" y2="21"/>
+                <line x1="4" y1="4" x2="9" y2="9"/>
+              </svg>
+              Beni şaşırt
+            </button>
+          </div>
+        </div>
+      </section>
 
-    <!-- Boş Durum -->
-    <section class="bos-durum" id="bos-durum" hidden>
-      <p class="bos-baslik" id="bos-baslik">Burada henüz bir alıntı yok.</p>
-      <p class="bos-aciklama" id="bos-aciklama"></p>
-      <button type="button" class="ikincil-btn" id="bos-sifirla-btn">Tüm alıntıları göster</button>
-    </section>
+      <!-- Günün Sözü -->
+      <section class="gunun-sozu-alani" id="gunun-sozu-alani" hidden aria-label="Günün sözü"></section>
+
+      <!-- Kaydettiklerim Üst Bilgi Bandı -->
+      <section class="kayit-baslik-bandi" id="kayit-baslik-bandi" hidden>
+        <div>
+          <h2 class="bolum-baslik">Kaydettiklerim</h2>
+          <p class="gizlilik-notu">
+            Hesap yok, çerez yok, izleme yok. Kaydettiğin alıntılar yalnızca bu cihazda saklanır.
+          </p>
+        </div>
+        <button type="button" class="kucuk-btn" id="disa-aktar-btn" hidden>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>.txt indir</span>
+        </button>
+      </section>
+
+      <!-- Alıntı Akışı -->
+      <section class="akis-listesi" id="akis-listesi" aria-label="Alıntı akışı"></section>
+
+      <!-- Boş Durum -->
+      <section class="bos-durum" id="bos-durum" hidden>
+        <p class="bos-baslik" id="bos-baslik">Burada henüz bir alıntı yok.</p>
+        <p class="bos-aciklama" id="bos-aciklama"></p>
+        <button type="button" class="ikincil-btn" id="bos-sifirla-btn">Tüm alıntıları göster</button>
+      </section>
+    </div>
   </main>
 
   <footer class="alt-bilgi">
