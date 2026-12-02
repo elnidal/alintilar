@@ -155,7 +155,7 @@ function imzaVeKalemCiz(ctx, cx, y, ton, rast) {
   ctx.closePath();
   ctx.fill();
 
-  ctx.fillStyle = "#F2B930";
+  ctx.fillStyle = "#E27A2F";
   ctx.beginPath();
   ctx.rect(13, -5, 34, 10);
   ctx.fill();

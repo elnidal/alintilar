@@ -10,12 +10,12 @@
   --kagit-zemin: #efe6d5;
   --komur: #1e1913;
   --soluk: #4e4337;
-  --sari: #f6cc52;
+  --sari: #e27a2f;
   --metin-boyut: 1.28rem;
   --satir-araligi: 1.72;
-  --sari-koyu: #c58806;
-  --sari-yumusak: rgba(246, 204, 82, 0.36);
-  --mercan: #d66f28;
+  --sari-koyu: #c95f1a;
+  --sari-yumusak: rgba(226, 122, 47, 0.22);
+  --mercan: #e27a2f;
 
   --k-cizgi: color-mix(in srgb, var(--komur) 42%, transparent);
   --k-koyu: color-mix(in srgb, var(--komur) 58%, transparent);
@@ -32,15 +32,15 @@
     ),
     var(--komur);
 
-  /* Sarı bar üzerindeki metinlerin %100 okunaklı kalması için hafifletilmiş kurşun tarama */
+  /* Hikayecisin imza turuncu kurşun tarama — yüksek okunurluklu */
   --tarama-sari: repeating-linear-gradient(
       -58deg,
-      rgba(165, 110, 0, 0.1) 0 1.5px,
+      rgba(180, 78, 16, 0.16) 0 1.5px,
       transparent 1.5px 6px,
       rgba(255, 255, 255, 0.14) 6px 7.5px,
       transparent 7.5px 11px
     ),
-    var(--sari);
+    #e88740;
 
   --baslik: Georgia, "Charter", "Bitstream Charter", "Iowan Old Style", "Liberation Serif", serif;
   --okuma-font: Georgia, "Charter", "Bitstream Charter", "Iowan Old Style", serif;
@@ -55,8 +55,8 @@
   --kagit-zemin: #faf9f6;
   --komur: #1b1a18;
   --soluk: #4f4d48;
-  --sari: #f7cd54;
-  --sari-yumusak: rgba(247, 205, 84, 0.36);
+  --sari: #e27a2f;
+  --sari-yumusak: rgba(226, 122, 47, 0.22);
 }
 
 [data-tema="koyu"] {
@@ -66,9 +66,9 @@
   --kagit-zemin: #1a1916;
   --komur: #eee8db;
   --soluk: #b5aea1;
-  --sari: #f4c443;
-  --sari-koyu: #c98e08;
-  --sari-yumusak: rgba(244, 196, 67, 0.22);
+  --sari: #e88740;
+  --sari-koyu: #c95f1a;
+  --sari-yumusak: rgba(232, 135, 64, 0.24);
   --k-iz: rgba(238, 232, 219, 0.09);
   --tarama-komur: repeating-linear-gradient(
       -52deg,
