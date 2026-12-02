@@ -41,8 +41,8 @@
     ),
     var(--sari);
 
-  --baslik: ui-serif, "New York", "Iowan Old Style", Palatino, Georgia, serif;
-  --metin: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --baslik: Georgia, "Charter", "Bitstream Charter", "Iowan Old Style", "Liberation Serif", serif;
+  --metin: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --max-genislik: 660px;
 }
 
@@ -844,8 +844,9 @@ input:focus-visible {
 .kart-metin {
   margin: 0 0 18px;
   font-family: var(--baslik);
-  font-size: 1.32rem;
-  line-height: 1.68;
+  font-size: 1.28rem;
+  line-height: 1.72;
+  letter-spacing: 0.004em;
   color: var(--komur);
 }
 

@@ -1,8 +1,8 @@
 // HTML5 Canvas ile tek tıkla yüksek çözünürlüklü karakalem alıntı kartı üreteci.
 // Sıfır dış bağımlılık — tamamen istemci tarafında PNG üretir.
 
-const SERIF_FONT = '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif';
-const SANS_FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+const SERIF_FONT = 'Georgia, "Charter", "Iowan Old Style", serif';
+const SANS_FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif';
 
 const TONLAR = {
   kagit: {
