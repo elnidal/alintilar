@@ -65,7 +65,7 @@ export function girisTamamIsaretle() {
 export function temaGetir() {
   const kayitli = guvenliOku(ANAHTARLAR.TEMA, null);
   if (kayitli === "koyu" || kayitli === "acik" || kayitli === "sepya") return kayitli;
-  return "sepya";
+  return "acik";
 }
 
 export function temaKaydet(tema) {

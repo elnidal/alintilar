@@ -4,7 +4,7 @@
   "description": "Algoritmasız, reklamsız, tamamen senin kontrolünde karakalem alıntı akışı.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#EFE6D5",
+  "background_color": "#FAF9F6",
   "theme_color": "#2B241C",
   "lang": "tr",
   "icons": [
