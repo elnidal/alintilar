@@ -142,7 +142,7 @@ function temaUygula(tema) {
   el.html.setAttribute("data-tema", tema);
   const metaTema = document.querySelector('meta[name="theme-color"]');
   if (metaTema) {
-    metaTema.setAttribute("content", tema === "koyu" ? "#171614" : "#F5F0E6");
+    metaTema.setAttribute("content", tema === "koyu" ? "#171614" : "#EFE6D5");
   }
   if (tema === "koyu") {
     el.temaBtn.title = "Gündüz kâğıdına geç";

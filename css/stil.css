@@ -4,16 +4,16 @@
  */
 
 :root {
-  --govde: #f4efe8;
-  --kagit: #fbf8f2;
-  --kagit-yuzey: #fbf8f2;
-  --kagit-zemin: #f4efe8;
-  --komur: #22211d;
-  --soluk: #5f5c56;
-  --sari: #f6c23e;
-  --sari-koyu: #d6980c;
-  --sari-yumusak: rgba(246, 194, 62, 0.24);
-  --mercan: #e27a2f;
+  --govde: #efe6d5;
+  --kagit: #f7f0e1;
+  --kagit-yuzey: #f7f0e1;
+  --kagit-zemin: #efe6d5;
+  --komur: #2b241c;
+  --soluk: #6e6253;
+  --sari: #f2b930;
+  --sari-koyu: #c98c08;
+  --sari-yumusak: rgba(242, 185, 48, 0.25);
+  --mercan: #d66f28;
 
   --k-cizgi: color-mix(in srgb, var(--komur) 42%, transparent);
   --k-koyu: color-mix(in srgb, var(--komur) 55%, transparent);
