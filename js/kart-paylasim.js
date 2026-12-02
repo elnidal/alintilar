@@ -108,38 +108,37 @@ function satirlaraBol(ctx, metin, maxGenislik, siirMi) {
 
 function imzaVeKalemCiz(ctx, cx, y, ton, rast) {
   ctx.save();
-  ctx.font = `italic 500 32px ${SERIF_FONT}`;
-  ctx.fillStyle = ton.kalemOrta;
+  ctx.font = `italic 600 38px ${SERIF_FONT}`;
+  ctx.fillStyle = ton.kalem;
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
 
-  const yazi = "alıntılarla yaşıyorum";
+  const yazi = "dediydi";
   const olcum = ctx.measureText(yazi);
   const yaziW = olcum.width;
-  ctx.fillText(yazi, cx - 18, y);
+  ctx.fillText(yazi, cx - 20, y);
 
   // Altı kurşun kalemle çizilmiş çizgi
-  const solX = cx - 18 - yaziW / 2;
-  const sagX = cx - 18 + yaziW / 2 + 12;
-  const cizgiY = y + 11;
+  const solX = cx - 20 - yaziW / 2 - 4;
+  const sagX = cx - 20 + yaziW / 2 + 16;
+  const cizgiY = y + 10;
 
   ctx.strokeStyle = ton.kalem;
-  ctx.lineWidth = 2.4;
+  ctx.lineWidth = 2.6;
   ctx.lineCap = "round";
-  elCizimiCizgi(ctx, solX, cizgiY, sagX, cizgiY - 1, rast, 1.3);
+  elCizimiCizgi(ctx, solX, cizgiY, sagX, cizgiY - 1, rast, 1.2);
 
   ctx.strokeStyle = ton.cizgi;
   ctx.lineWidth = 1.2;
-  elCizimiCizgi(ctx, solX + 8, cizgiY + 4, sagX - 6, cizgiY + 3, rast, 1.0);
+  elCizimiCizgi(ctx, solX + 6, cizgiY + 4, sagX - 6, cizgiY + 3, rast, 0.9);
 
-  // Çizginin ucunda küçük karakalem kurşun kalem
+  // Çizginin ucunda sarı gövdeli karakalem kurşun kalem
   ctx.translate(sagX + 2, cizgiY - 1);
   ctx.rotate(-0.56);
   ctx.strokeStyle = ton.kalem;
   ctx.lineWidth = 1.8;
   ctx.fillStyle = ton.zeminIc;
 
-  // Kalem ucu
   ctx.beginPath();
   ctx.moveTo(0, 0);
   ctx.lineTo(13, -5);
@@ -148,7 +147,6 @@ function imzaVeKalemCiz(ctx, cx, y, ton, rast) {
   ctx.fill();
   ctx.stroke();
 
-  // Grafit uç
   ctx.fillStyle = ton.kalem;
   ctx.beginPath();
   ctx.moveTo(0, 0);
@@ -157,14 +155,12 @@ function imzaVeKalemCiz(ctx, cx, y, ton, rast) {
   ctx.closePath();
   ctx.fill();
 
-  // Gövde
-  ctx.fillStyle = ton.zeminIc;
+  ctx.fillStyle = "#F2B930";
   ctx.beginPath();
   ctx.rect(13, -5, 34, 10);
   ctx.fill();
   ctx.stroke();
 
-  // Gövde içi çizgi
   ctx.beginPath();
   ctx.moveTo(13, 0);
   ctx.lineTo(47, 0);
@@ -172,7 +168,6 @@ function imzaVeKalemCiz(ctx, cx, y, ton, rast) {
   ctx.lineWidth = 1.1;
   ctx.stroke();
 
-  // Silgi
   ctx.fillStyle = ton.cizgi;
   ctx.strokeStyle = ton.kalem;
   ctx.lineWidth = 1.6;
@@ -183,13 +178,13 @@ function imzaVeKalemCiz(ctx, cx, y, ton, rast) {
 
   ctx.restore();
 
-  // Alt küçük domain imzası
+  // Alt slogan & domain
   ctx.save();
-  ctx.font = `500 20px ${SANS_FONT}`;
-  ctx.fillStyle = ton.kalemSoluk;
+  ctx.font = `italic 400 22px ${SERIF_FONT}`;
+  ctx.fillStyle = ton.kalemOrta;
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
-  ctx.fillText("dediydi.com", cx, y + 40);
+  ctx.fillText("alıntılarla yaşıyorum · dediydi.com", cx, y + 40);
   ctx.restore();
 }
 
