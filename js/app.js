@@ -1370,17 +1370,6 @@ function baslat() {
   yaziFontuUygula(yaziFontuGetir());
   yaziBoyutuUygula(yaziBoyutuGetir());
   satirAraligiUygula(satirAraligiGetir());
-  const duyuru = document.getElementById("cuneyt-duyuru");
-  const duyuruKapat = document.getElementById("cuneyt-duyuru-kapat");
-  if (duyuru && duyuruKapat) {
-    try {
-      if (localStorage.getItem("dd.duyuru.cuneyt") === "1") duyuru.hidden = true;
-    } catch {}
-    duyuruKapat.addEventListener("click", () => {
-      duyuru.hidden = true;
-      try { localStorage.setItem("dd.duyuru.cuneyt", "1"); } catch {}
-    });
-  }
   olaylariBagla();
   window.addEventListener("hashchange", hashAlintiyaGit);
 
